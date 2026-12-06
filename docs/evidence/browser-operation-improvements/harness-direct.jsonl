@@ -1,0 +1,20 @@
+{"backend": "harness", "mode": "direct", "task": "iframe", "rep": 1, "ok": true, "status": "executed", "model_calls": 0, "text_calls": 0, "elapsed_ms": 145}
+{"backend": "harness", "mode": "direct", "task": "iframe_cross", "rep": 1, "ok": true, "status": "executed", "model_calls": 0, "text_calls": 0, "elapsed_ms": 155}
+{"backend": "harness", "mode": "direct", "task": "iframe", "rep": 2, "ok": true, "status": "executed", "model_calls": 0, "text_calls": 0, "elapsed_ms": 148}
+{"backend": "harness", "mode": "direct", "task": "iframe_cross", "rep": 2, "ok": true, "status": "executed", "model_calls": 0, "text_calls": 0, "elapsed_ms": 159}
+{"backend": "harness", "mode": "direct", "task": "iframe", "rep": 3, "ok": true, "status": "executed", "model_calls": 0, "text_calls": 0, "elapsed_ms": 187}
+{"backend": "harness", "mode": "direct", "task": "iframe_cross", "rep": 3, "ok": true, "status": "executed", "model_calls": 0, "text_calls": 0, "elapsed_ms": 156}
+{"backend": "harness", "mode": "direct", "task": "iframe", "rep": 4, "ok": true, "status": "executed", "model_calls": 0, "text_calls": 0, "elapsed_ms": 144}
+{"backend": "harness", "mode": "direct", "task": "iframe_cross", "rep": 4, "ok": true, "status": "executed", "model_calls": 0, "text_calls": 0, "elapsed_ms": 163}
+{"backend": "harness", "mode": "direct", "task": "iframe", "rep": 5, "ok": true, "status": "executed", "model_calls": 0, "text_calls": 0, "elapsed_ms": 146}
+{"backend": "harness", "mode": "direct", "task": "iframe_cross", "rep": 5, "ok": true, "status": "executed", "model_calls": 0, "text_calls": 0, "elapsed_ms": 157}
+{"backend": "harness", "mode": "direct", "task": "iframe", "rep": 6, "ok": true, "status": "executed", "model_calls": 0, "text_calls": 0, "elapsed_ms": 161}
+{"backend": "harness", "mode": "direct", "task": "iframe_cross", "rep": 6, "ok": true, "status": "executed", "model_calls": 0, "text_calls": 0, "elapsed_ms": 185}
+{"backend": "harness", "mode": "direct", "task": "iframe", "rep": 7, "ok": true, "status": "executed", "model_calls": 0, "text_calls": 0, "elapsed_ms": 156}
+{"backend": "harness", "mode": "direct", "task": "iframe_cross", "rep": 7, "ok": true, "status": "executed", "model_calls": 0, "text_calls": 0, "elapsed_ms": 159}
+{"backend": "harness", "mode": "direct", "task": "iframe", "rep": 8, "ok": true, "status": "executed", "model_calls": 0, "text_calls": 0, "elapsed_ms": 153}
+{"backend": "harness", "mode": "direct", "task": "iframe_cross", "rep": 8, "ok": false, "status": "error", "reason": "The text field lost focus before typing; inspect before retrying.", "elapsed_ms": 73}
+{"backend": "harness", "mode": "direct", "task": "iframe", "rep": 9, "ok": true, "status": "executed", "model_calls": 0, "text_calls": 0, "elapsed_ms": 152}
+{"backend": "harness", "mode": "direct", "task": "iframe_cross", "rep": 9, "ok": true, "status": "executed", "model_calls": 0, "text_calls": 0, "elapsed_ms": 159}
+{"backend": "harness", "mode": "direct", "task": "iframe", "rep": 10, "ok": true, "status": "executed", "model_calls": 0, "text_calls": 0, "elapsed_ms": 152}
+{"backend": "harness", "mode": "direct", "task": "iframe_cross", "rep": 10, "ok": true, "status": "executed", "model_calls": 0, "text_calls": 0, "elapsed_ms": 160}

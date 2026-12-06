@@ -1,0 +1,19 @@
+{
+  "passed": [
+    "insertion preserves surviving model element indices",
+    "hide/reveal/reorder preserve node identities",
+    "serialized operation heads resolve to live observed DOM; selected Beta clicked exactly once",
+    "replacement gets a new identity; old target rejected without another click",
+    "observed native option identity survives selection changes and selects the correct value",
+    "field values appear in semantic diffs; navigation resets diff and rejects old document",
+    "visible-text truncation is explicit; exact 6000-character text is complete",
+    "text cutoff preserves whole emoji and remains encodable as UTF-8",
+    "snapshot action cap never splits an element's fill/click group",
+    "external submitter identifies its edited form, records submission, and rejects changed ownership",
+    "live results expose an applied edit without requiring or inventing a submit",
+    "dense goal target at start/middle/end survives both caps with one observed ID, no decoy input"
+  ],
+  "checks": 12,
+  "model_calls": 0,
+  "text_calls": 0
+}

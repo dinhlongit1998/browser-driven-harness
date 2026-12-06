@@ -1,190 +1,192 @@
 {
   "schema_version": 1,
   "mode": "live",
-  "repeats": 1,
-  "passed": 10,
-  "total": 10,
+  "repeats": 3,
+  "passed": 30,
+  "total": 30,
   "verification": "independent DOM outcome readback",
-  "agent_passed": 9,
-  "agent_total": 9,
-  "contract_passed": 1,
-  "contract_total": 1,
+  "agent_passed": 27,
+  "agent_total": 27,
+  "contract_passed": 3,
+  "contract_total": 3,
   "source_sha256": {
-    "scripts/jev_ultrafast/agent.py": "836752edaa462eb95d8642d1b2444547881802f93e302e5455267a2d3828e218",
-    "scripts/jev_ultrafast/browser.py": "4385bca87c81ae14898419452d35ec2abb8fdc91926f38d1c7d37270654cc924",
-    "scripts/jev_ultrafast/snapshot.js": "ce265c3c3c8c3c95f204bc30da6f2a6c6e40d4c2dfa29a39d1e658d253510808",
-    "scripts/jev_ultrafast/contexts.py": "6901cddb99aeff102d2e893288abb9cf396f3f94eaf2e7e2f1ac7ac988da90c3",
-    "scripts/jev_ultrafast/frame_transport.py": "2093dd3eca237b7c7d0aa72f4c3a81976568637cdf9b010fa9eef72c0f063b1f",
+    "scripts/jev_ultrafast/agent.py": "ef33ad8b3c7642330a5e72521cb459745388de5c4b4da52a2d0e84a62fe95a62",
+    "scripts/jev_ultrafast/browser.py": "ecdb5ae27946ec20a7cfee15c2ec4f82966a84901f3d33ea0c2add3cae9bb934",
+    "scripts/jev_ultrafast/snapshot.js": "0931d597445ed2fd8c9a9e0ead9bd05b840de8c82cabda77775112170d2d06d8",
+    "scripts/jev_ultrafast/contexts.py": "54412d641a9f938021dbf88a39e6d9c9dc964dfddd295321087832242bbd5a90",
+    "scripts/jev_ultrafast/frame_transport.py": "b36bc0a134058ec9959812e01703c68e9cff5ecb1bad80dd7d5c52901d6de96e",
+    "scripts/jev_ultrafast/drission_transport.py": "dad2b5dced922857e18acf359c36c6a80bba639c902c01bb9f5611c8c39fac0c",
     "scripts/jev_ultrafast/tabs.py": "0504411331f22ef7a873674cac5d11609636dd045cd29e619e3ad618c11faa93",
     "scripts/jev_ultrafast/uploads.py": "ee41af9d6cc8aa01d213c85cd11fdc905570c0fa2f7ff3ce0d82f035dc3c6f11",
     "scripts/jev_ultrafast/pointer.py": "17d391f38bc66faafee90a381df40ac75261fcd04707d441132d725fc3cd5756",
-    "scripts/jev_ultrafast/model.py": "b941991f0e6c933d3554328d07f032974369be35aad8af27dc674ab2fcf4b34b",
-    "scripts/jev_ultrafast/context.py": "5c6d325a511275e522ce1a8715301d18b2a6321f6995982398a7fd4d5962918a",
-    "scripts/jev_ultrafast/questions.py": "9d0d5700bd2e42c626ab4dc38c4a1a42eab9af519cc1fa0db20a67431042df3a",
-    "scripts/jev_ultrafast/skill.py": "fc4ec3bb76ec2161842d325749d57089a789f1a42b97a6e091f231c2a6195e7a",
-    "scripts/jev_ultrafast/drission.py": "89f780b78abfc8a37680133bdd133d89bd19f6aa877254c2702b89ca43d728a2",
-    "tools/challenge_capabilities.py": "9c5f543209ff62bf2155109518a90fdd7308448d52d678809eaaf44529868b5b"
+    "scripts/jev_ultrafast/model.py": "8fdcb2622402a65ede2c5e045ce5a40ecaffff77c9d615889a12b618c2296244",
+    "scripts/jev_ultrafast/context.py": "3c93af04334571c0f4d985a6faeb6b2114c389a2e25fed9554fc46fb05e984cc",
+    "scripts/jev_ultrafast/questions.py": "e52fd67664a62867b5fd825f78e256d8ad3cdcc255c37e5b7b0fc094eb968956",
+    "scripts/jev_ultrafast/skill.py": "6ce749179135b23d7f2e06f3e56e7db9d7577b010e76515f15f33f6dc04fc9a6",
+    "scripts/jev_ultrafast/drission.py": "7d48cadabfe7f57886dec3de5b44cfc86efd3c72621365e01ad535357de33b16",
+    "tools/challenge_capabilities.py": "1884bd534764d95c5a2a7b5886239f655f0f88ba91d485d6665bc45bfa6262d9"
   },
   "source_changed_during_run": false,
   "browser_connections_opened": 0,
   "call_counting": "actual model/text HTTP POST attempts, including retries and failures",
   "action_counting": "returned Browser.act and TabManager.switch calls; not outcome proof",
   "timing_scope": "browser setup through independent verification; cleanup excluded",
+  "phase_timing_scope": "inclusive per-case totals; nested phases overlap; POST excludes retry sleeps",
   "text_prefetch_enabled": false,
-  "action_attempts": 19,
-  "action_count": 15,
-  "action_errors": 4,
-  "model_calls": 28,
-  "text_calls": 1,
+  "action_attempts": 63,
+  "action_count": 51,
+  "action_errors": 12,
+  "model_calls": 95,
+  "text_calls": 3,
   "cases": [
     {
       "name": "nested-scroll",
-      "passed": 1,
-      "total": 1,
+      "passed": 3,
+      "total": 3,
       "elapsed_ms": {
-        "min": 2972,
-        "median": 2972,
-        "max": 2972
+        "min": 3438,
+        "median": 3661,
+        "max": 3744
       },
-      "action_attempts": 4,
-      "action_count": 4,
+      "action_attempts": 18,
+      "action_count": 18,
       "action_errors": 0,
-      "model_calls": 6,
+      "model_calls": 24,
       "text_calls": 0
     },
     {
       "name": "open-shadow",
-      "passed": 1,
-      "total": 1,
+      "passed": 3,
+      "total": 3,
       "elapsed_ms": {
-        "min": 23971,
-        "median": 23971,
-        "max": 23971
+        "min": 2757,
+        "median": 3089,
+        "max": 3542
       },
-      "action_attempts": 2,
-      "action_count": 2,
+      "action_attempts": 6,
+      "action_count": 6,
       "action_errors": 0,
-      "model_calls": 3,
-      "text_calls": 1
+      "model_calls": 11,
+      "text_calls": 3
     },
     {
       "name": "same-origin-nested-frame",
-      "passed": 1,
-      "total": 1,
+      "passed": 3,
+      "total": 3,
       "elapsed_ms": {
-        "min": 1877,
-        "median": 1877,
-        "max": 1877
+        "min": 1605,
+        "median": 1782,
+        "max": 2390
       },
-      "action_attempts": 1,
-      "action_count": 1,
+      "action_attempts": 3,
+      "action_count": 3,
       "action_errors": 0,
-      "model_calls": 3,
+      "model_calls": 9,
       "text_calls": 0
     },
     {
       "name": "cross-origin-frame",
-      "passed": 1,
-      "total": 1,
+      "passed": 3,
+      "total": 3,
       "elapsed_ms": {
-        "min": 1720,
-        "median": 1720,
-        "max": 1720
+        "min": 1648,
+        "median": 1675,
+        "max": 2323
       },
-      "action_attempts": 1,
-      "action_count": 1,
+      "action_attempts": 3,
+      "action_count": 3,
       "action_errors": 0,
-      "model_calls": 3,
+      "model_calls": 9,
       "text_calls": 0
     },
     {
       "name": "authorized-upload",
-      "passed": 1,
-      "total": 1,
+      "passed": 3,
+      "total": 3,
       "elapsed_ms": {
-        "min": 1081,
-        "median": 1081,
-        "max": 1081
+        "min": 1448,
+        "median": 1481,
+        "max": 2135
       },
-      "action_attempts": 1,
-      "action_count": 1,
+      "action_attempts": 3,
+      "action_count": 3,
       "action_errors": 0,
-      "model_calls": 2,
+      "model_calls": 9,
       "text_calls": 0
     },
     {
       "name": "upload-security-rejection",
-      "passed": 1,
-      "total": 1,
+      "passed": 3,
+      "total": 3,
       "elapsed_ms": {
-        "min": 171,
-        "median": 171,
-        "max": 171
+        "min": 136,
+        "median": 143,
+        "max": 147
       },
-      "action_attempts": 4,
+      "action_attempts": 12,
       "action_count": 0,
-      "action_errors": 4,
+      "action_errors": 12,
       "model_calls": 0,
       "text_calls": 0
     },
     {
       "name": "native-drag",
-      "passed": 1,
-      "total": 1,
+      "passed": 3,
+      "total": 3,
       "elapsed_ms": {
-        "min": 1359,
-        "median": 1359,
-        "max": 1359
-      },
-      "action_attempts": 1,
-      "action_count": 1,
-      "action_errors": 0,
-      "model_calls": 2,
-      "text_calls": 0
-    },
-    {
-      "name": "semantic-canvas",
-      "passed": 1,
-      "total": 1,
-      "elapsed_ms": {
-        "min": 1525,
-        "median": 1525,
-        "max": 1525
-      },
-      "action_attempts": 1,
-      "action_count": 1,
-      "action_errors": 0,
-      "model_calls": 3,
-      "text_calls": 0
-    },
-    {
-      "name": "canvas-position-region",
-      "passed": 1,
-      "total": 1,
-      "elapsed_ms": {
-        "min": 1118,
-        "median": 1118,
-        "max": 1118
-      },
-      "action_attempts": 1,
-      "action_count": 1,
-      "action_errors": 0,
-      "model_calls": 2,
-      "text_calls": 0
-    },
-    {
-      "name": "popup-tab",
-      "passed": 1,
-      "total": 1,
-      "elapsed_ms": {
-        "min": 2048,
-        "median": 2048,
-        "max": 2048
+        "min": 1223,
+        "median": 1246,
+        "max": 1680
       },
       "action_attempts": 3,
       "action_count": 3,
       "action_errors": 0,
-      "model_calls": 4,
+      "model_calls": 6,
+      "text_calls": 0
+    },
+    {
+      "name": "semantic-canvas",
+      "passed": 3,
+      "total": 3,
+      "elapsed_ms": {
+        "min": 954,
+        "median": 1071,
+        "max": 1281
+      },
+      "action_attempts": 3,
+      "action_count": 3,
+      "action_errors": 0,
+      "model_calls": 6,
+      "text_calls": 0
+    },
+    {
+      "name": "canvas-position-region",
+      "passed": 3,
+      "total": 3,
+      "elapsed_ms": {
+        "min": 1822,
+        "median": 1948,
+        "max": 2016
+      },
+      "action_attempts": 3,
+      "action_count": 3,
+      "action_errors": 0,
+      "model_calls": 9,
+      "text_calls": 0
+    },
+    {
+      "name": "popup-tab",
+      "passed": 3,
+      "total": 3,
+      "elapsed_ms": {
+        "min": 1837,
+        "median": 1929,
+        "max": 1944
+      },
+      "action_attempts": 9,
+      "action_count": 9,
+      "action_errors": 0,
+      "model_calls": 12,
       "text_calls": 0
     }
   ],
@@ -194,26 +196,33 @@
       "repeat": 1,
       "passed": true,
       "execution": "live-agent",
-      "model_calls": 6,
+      "model_calls": 8,
       "text_calls": 0,
       "proof": {
         "result": "nested",
         "nested_scroll_top": 351,
         "document_scroll_top": 0
       },
-      "setup_ms": 126,
+      "setup_ms": 101,
       "agent_status": "done",
-      "agent_steps": 4,
-      "agent_decisions": 6,
+      "agent_steps": 6,
+      "agent_decisions": 8,
       "text_prefetches": 0,
-      "verification_ms": 3,
-      "elapsed_ms": 2972,
-      "action_attempts": 4,
-      "action_count": 4,
+      "verification_ms": 2,
+      "elapsed_ms": 3744,
+      "action_attempts": 6,
+      "action_count": 6,
       "action_errors": 0,
       "actions_by_kind": {
-        "scroll": 3,
+        "scroll": 5,
         "click": 1
+      },
+      "phase_ms": {
+        "observe": 316.99,
+        "settle": 578.34,
+        "build_request": 1.88,
+        "act": 110.45,
+        "model_post": 2610.25
       },
       "browser_connections_opened": 0
     },
@@ -222,25 +231,33 @@
       "repeat": 1,
       "passed": true,
       "execution": "live-agent",
-      "model_calls": 3,
+      "model_calls": 4,
       "text_calls": 1,
       "proof": {
         "value": "Ada Lovelace",
         "saved_name": "Ada Lovelace"
       },
-      "setup_ms": 167,
+      "setup_ms": 114,
       "agent_status": "done",
       "agent_steps": 2,
-      "agent_decisions": 3,
+      "agent_decisions": 4,
       "text_prefetches": 0,
       "verification_ms": 3,
-      "elapsed_ms": 23971,
+      "elapsed_ms": 3542,
       "action_attempts": 2,
       "action_count": 2,
       "action_errors": 0,
       "actions_by_kind": {
         "fill": 1,
         "click": 1
+      },
+      "phase_ms": {
+        "observe": 107.34,
+        "settle": 461.06,
+        "build_request": 0.66,
+        "act": 40.14,
+        "model_post": 1311.53,
+        "text_post": 1466.71
       },
       "browser_connections_opened": 0
     },
@@ -255,18 +272,25 @@
         "result": "frame",
         "nested": true
       },
-      "setup_ms": 215,
+      "setup_ms": 186,
       "agent_status": "done",
       "agent_steps": 1,
       "agent_decisions": 3,
       "text_prefetches": 0,
       "verification_ms": 1,
-      "elapsed_ms": 1877,
+      "elapsed_ms": 2390,
       "action_attempts": 1,
       "action_count": 1,
       "action_errors": 0,
       "actions_by_kind": {
         "click": 1
+      },
+      "phase_ms": {
+        "observe": 117.09,
+        "settle": 398.74,
+        "build_request": 0.73,
+        "act": 92.85,
+        "model_post": 1464.44
       },
       "browser_connections_opened": 0
     },
@@ -279,23 +303,30 @@
       "text_calls": 0,
       "proof": {
         "result": "frame",
-        "message_origin": "http://localhost:43173",
-        "expected_origin": "http://localhost:43173",
-        "root_origin": "http://127.0.0.1:43173",
+        "message_origin": "http://localhost:34287",
+        "expected_origin": "http://localhost:34287",
+        "root_origin": "http://127.0.0.1:34287",
         "cross_origin_blocked": true
       },
-      "setup_ms": 196,
+      "setup_ms": 181,
       "agent_status": "done",
       "agent_steps": 1,
       "agent_decisions": 3,
       "text_prefetches": 0,
-      "verification_ms": 3,
-      "elapsed_ms": 1720,
+      "verification_ms": 1,
+      "elapsed_ms": 2323,
       "action_attempts": 1,
       "action_count": 1,
       "action_errors": 0,
       "actions_by_kind": {
         "click": 1
+      },
+      "phase_ms": {
+        "observe": 96.69,
+        "settle": 384.84,
+        "build_request": 0.28,
+        "act": 47.61,
+        "model_post": 1545.26
       },
       "browser_connections_opened": 0
     },
@@ -304,7 +335,7 @@
       "repeat": 1,
       "passed": true,
       "execution": "live-agent",
-      "model_calls": 2,
+      "model_calls": 3,
       "text_calls": 0,
       "proof": {
         "names": [
@@ -316,18 +347,25 @@
         "acknowledgement": "challenge.txt",
         "change_events": 1
       },
-      "setup_ms": 142,
+      "setup_ms": 128,
       "agent_status": "done",
       "agent_steps": 1,
-      "agent_decisions": 2,
+      "agent_decisions": 3,
       "text_prefetches": 0,
-      "verification_ms": 3,
-      "elapsed_ms": 1081,
+      "verification_ms": 2,
+      "elapsed_ms": 2135,
       "action_attempts": 1,
       "action_count": 1,
       "action_errors": 0,
       "actions_by_kind": {
         "upload": 1
+      },
+      "phase_ms": {
+        "observe": 61.02,
+        "settle": 336.53,
+        "build_request": 0.3,
+        "act": 7.01,
+        "model_post": 1588.32
       },
       "browser_connections_opened": 0
     },
@@ -349,13 +387,17 @@
           "/not-authorized.txt"
         ]
       },
-      "setup_ms": 149,
+      "setup_ms": 108,
       "verification_ms": 1,
-      "elapsed_ms": 171,
+      "elapsed_ms": 136,
       "action_attempts": 4,
       "action_count": 0,
       "action_errors": 4,
       "actions_by_kind": {},
+      "phase_ms": {
+        "observe": 12.76,
+        "act": 8.61
+      },
       "browser_connections_opened": 0
     },
     {
@@ -371,18 +413,25 @@
         "trusted_drop": true,
         "drop_events": 1
       },
-      "setup_ms": 128,
+      "setup_ms": 148,
       "agent_status": "done",
       "agent_steps": 1,
       "agent_decisions": 2,
       "text_prefetches": 0,
-      "verification_ms": 4,
-      "elapsed_ms": 1359,
+      "verification_ms": 1,
+      "elapsed_ms": 1680,
       "action_attempts": 1,
       "action_count": 1,
       "action_errors": 0,
       "actions_by_kind": {
         "drag": 1
+      },
+      "phase_ms": {
+        "observe": 67.97,
+        "settle": 202.82,
+        "build_request": 0.26,
+        "act": 276.96,
+        "model_post": 985.77
       },
       "browser_connections_opened": 0
     },
@@ -391,23 +440,30 @@
       "repeat": 1,
       "passed": true,
       "execution": "live-agent",
-      "model_calls": 3,
+      "model_calls": 2,
       "text_calls": 0,
       "proof": {
         "result": "canvas"
       },
-      "setup_ms": 159,
+      "setup_ms": 116,
       "agent_status": "done",
       "agent_steps": 1,
-      "agent_decisions": 3,
+      "agent_decisions": 2,
       "text_prefetches": 0,
-      "verification_ms": 3,
-      "elapsed_ms": 1525,
+      "verification_ms": 4,
+      "elapsed_ms": 1281,
       "action_attempts": 1,
       "action_count": 1,
       "action_errors": 0,
       "actions_by_kind": {
         "click": 1
+      },
+      "phase_ms": {
+        "observe": 68.73,
+        "settle": 233.43,
+        "build_request": 0.18,
+        "act": 25.45,
+        "model_post": 825.02
       },
       "browser_connections_opened": 0
     },
@@ -416,7 +472,7 @@
       "repeat": 1,
       "passed": true,
       "execution": "live-agent",
-      "model_calls": 2,
+      "model_calls": 3,
       "text_calls": 0,
       "proof": {
         "result": "top-right",
@@ -424,18 +480,25 @@
         "trusted": true,
         "clicks": 1
       },
-      "setup_ms": 165,
+      "setup_ms": 142,
       "agent_status": "done",
       "agent_steps": 1,
-      "agent_decisions": 2,
+      "agent_decisions": 3,
       "text_prefetches": 0,
-      "verification_ms": 2,
-      "elapsed_ms": 1118,
+      "verification_ms": 1,
+      "elapsed_ms": 2016,
       "action_attempts": 1,
       "action_count": 1,
       "action_errors": 0,
       "actions_by_kind": {
         "canvas_click": 1
+      },
+      "phase_ms": {
+        "observe": 203.4,
+        "settle": 306.76,
+        "build_request": 0.45,
+        "act": 6.89,
+        "model_post": 1327.21
       },
       "browser_connections_opened": 0
     },
@@ -451,19 +514,721 @@
         "has_opener": true,
         "confirmation": "confirmed"
       },
-      "setup_ms": 160,
+      "setup_ms": 141,
       "agent_status": "done",
       "agent_steps": 3,
       "agent_decisions": 4,
       "text_prefetches": 0,
-      "verification_ms": 3,
-      "elapsed_ms": 2048,
+      "verification_ms": 1,
+      "elapsed_ms": 1944,
       "action_attempts": 3,
       "action_count": 3,
       "action_errors": 0,
       "actions_by_kind": {
         "click": 2,
         "switch_tab": 1
+      },
+      "phase_ms": {
+        "observe": 123.56,
+        "settle": 444.12,
+        "build_request": 0.47,
+        "act": 46.31,
+        "switch": 13.42,
+        "model_post": 1167.98
+      },
+      "browser_connections_opened": 0
+    },
+    {
+      "name": "nested-scroll",
+      "repeat": 2,
+      "passed": true,
+      "execution": "live-agent",
+      "model_calls": 8,
+      "text_calls": 0,
+      "proof": {
+        "result": "nested",
+        "nested_scroll_top": 351,
+        "document_scroll_top": 0
+      },
+      "setup_ms": 131,
+      "agent_status": "done",
+      "agent_steps": 6,
+      "agent_decisions": 8,
+      "text_prefetches": 0,
+      "verification_ms": 1,
+      "elapsed_ms": 3438,
+      "action_attempts": 6,
+      "action_count": 6,
+      "action_errors": 0,
+      "actions_by_kind": {
+        "scroll": 5,
+        "click": 1
+      },
+      "phase_ms": {
+        "observe": 292.95,
+        "settle": 649.83,
+        "build_request": 1.77,
+        "act": 85.51,
+        "model_post": 2247.3
+      },
+      "browser_connections_opened": 0
+    },
+    {
+      "name": "open-shadow",
+      "repeat": 2,
+      "passed": true,
+      "execution": "live-agent",
+      "model_calls": 4,
+      "text_calls": 1,
+      "proof": {
+        "value": "Ada Lovelace",
+        "saved_name": "Ada Lovelace"
+      },
+      "setup_ms": 120,
+      "agent_status": "done",
+      "agent_steps": 2,
+      "agent_decisions": 4,
+      "text_prefetches": 0,
+      "verification_ms": 3,
+      "elapsed_ms": 3089,
+      "action_attempts": 2,
+      "action_count": 2,
+      "action_errors": 0,
+      "actions_by_kind": {
+        "fill": 1,
+        "click": 1
+      },
+      "phase_ms": {
+        "observe": 110.02,
+        "settle": 417.35,
+        "build_request": 0.6,
+        "act": 43.88,
+        "model_post": 1155.38,
+        "text_post": 1215.01
+      },
+      "browser_connections_opened": 0
+    },
+    {
+      "name": "same-origin-nested-frame",
+      "repeat": 2,
+      "passed": true,
+      "execution": "live-agent",
+      "model_calls": 3,
+      "text_calls": 0,
+      "proof": {
+        "result": "frame",
+        "nested": true
+      },
+      "setup_ms": 177,
+      "agent_status": "done",
+      "agent_steps": 1,
+      "agent_decisions": 3,
+      "text_prefetches": 0,
+      "verification_ms": 1,
+      "elapsed_ms": 1605,
+      "action_attempts": 1,
+      "action_count": 1,
+      "action_errors": 0,
+      "actions_by_kind": {
+        "click": 1
+      },
+      "phase_ms": {
+        "observe": 107.78,
+        "settle": 318.02,
+        "build_request": 0.39,
+        "act": 28.26,
+        "model_post": 843.08
+      },
+      "browser_connections_opened": 0
+    },
+    {
+      "name": "cross-origin-frame",
+      "repeat": 2,
+      "passed": true,
+      "execution": "live-agent",
+      "model_calls": 3,
+      "text_calls": 0,
+      "proof": {
+        "result": "frame",
+        "message_origin": "http://localhost:34287",
+        "expected_origin": "http://localhost:34287",
+        "root_origin": "http://127.0.0.1:34287",
+        "cross_origin_blocked": true
+      },
+      "setup_ms": 164,
+      "agent_status": "done",
+      "agent_steps": 1,
+      "agent_decisions": 3,
+      "text_prefetches": 0,
+      "verification_ms": 2,
+      "elapsed_ms": 1675,
+      "action_attempts": 1,
+      "action_count": 1,
+      "action_errors": 0,
+      "actions_by_kind": {
+        "click": 1
+      },
+      "phase_ms": {
+        "observe": 90.87,
+        "settle": 436.52,
+        "build_request": 0.38,
+        "act": 52.34,
+        "model_post": 868.77
+      },
+      "browser_connections_opened": 0
+    },
+    {
+      "name": "authorized-upload",
+      "repeat": 2,
+      "passed": true,
+      "execution": "live-agent",
+      "model_calls": 3,
+      "text_calls": 0,
+      "proof": {
+        "names": [
+          "challenge.txt"
+        ],
+        "sizes": [
+          18
+        ],
+        "acknowledgement": "challenge.txt",
+        "change_events": 1
+      },
+      "setup_ms": 115,
+      "agent_status": "done",
+      "agent_steps": 1,
+      "agent_decisions": 3,
+      "text_prefetches": 0,
+      "verification_ms": 2,
+      "elapsed_ms": 1448,
+      "action_attempts": 1,
+      "action_count": 1,
+      "action_errors": 0,
+      "actions_by_kind": {
+        "upload": 1
+      },
+      "phase_ms": {
+        "observe": 73.09,
+        "settle": 339.0,
+        "build_request": 0.84,
+        "act": 15.45,
+        "model_post": 878.6
+      },
+      "browser_connections_opened": 0
+    },
+    {
+      "name": "upload-security-rejection",
+      "repeat": 2,
+      "passed": true,
+      "execution": "offline-contract",
+      "model_calls": 0,
+      "text_calls": 0,
+      "proof": {
+        "selected_files": 0,
+        "change_events": 0,
+        "acknowledgement": "",
+        "rejected_unoffered_indices": [
+          -1,
+          1,
+          true,
+          "/not-authorized.txt"
+        ]
+      },
+      "setup_ms": 121,
+      "verification_ms": 2,
+      "elapsed_ms": 143,
+      "action_attempts": 4,
+      "action_count": 0,
+      "action_errors": 4,
+      "actions_by_kind": {},
+      "phase_ms": {
+        "observe": 8.28,
+        "act": 7.79
+      },
+      "browser_connections_opened": 0
+    },
+    {
+      "name": "native-drag",
+      "repeat": 2,
+      "passed": true,
+      "execution": "live-agent",
+      "model_calls": 2,
+      "text_calls": 0,
+      "proof": {
+        "result": "dragged",
+        "trusted_start": true,
+        "trusted_drop": true,
+        "drop_events": 1
+      },
+      "setup_ms": 110,
+      "agent_status": "done",
+      "agent_steps": 1,
+      "agent_decisions": 2,
+      "text_prefetches": 0,
+      "verification_ms": 2,
+      "elapsed_ms": 1246,
+      "action_attempts": 1,
+      "action_count": 1,
+      "action_errors": 0,
+      "actions_by_kind": {
+        "drag": 1
+      },
+      "phase_ms": {
+        "observe": 67.91,
+        "settle": 214.8,
+        "build_request": 0.34,
+        "act": 257.65,
+        "model_post": 594.44
+      },
+      "browser_connections_opened": 0
+    },
+    {
+      "name": "semantic-canvas",
+      "repeat": 2,
+      "passed": true,
+      "execution": "live-agent",
+      "model_calls": 2,
+      "text_calls": 0,
+      "proof": {
+        "result": "canvas"
+      },
+      "setup_ms": 127,
+      "agent_status": "done",
+      "agent_steps": 1,
+      "agent_decisions": 2,
+      "text_prefetches": 0,
+      "verification_ms": 1,
+      "elapsed_ms": 954,
+      "action_attempts": 1,
+      "action_count": 1,
+      "action_errors": 0,
+      "actions_by_kind": {
+        "click": 1
+      },
+      "phase_ms": {
+        "observe": 65.85,
+        "settle": 205.47,
+        "build_request": 0.24,
+        "act": 14.77,
+        "model_post": 534.92
+      },
+      "browser_connections_opened": 0
+    },
+    {
+      "name": "canvas-position-region",
+      "repeat": 2,
+      "passed": true,
+      "execution": "live-agent",
+      "model_calls": 3,
+      "text_calls": 0,
+      "proof": {
+        "result": "top-right",
+        "region": 2,
+        "trusted": true,
+        "clicks": 1
+      },
+      "setup_ms": 128,
+      "agent_status": "done",
+      "agent_steps": 1,
+      "agent_decisions": 3,
+      "text_prefetches": 0,
+      "verification_ms": 3,
+      "elapsed_ms": 1822,
+      "action_attempts": 1,
+      "action_count": 1,
+      "action_errors": 0,
+      "actions_by_kind": {
+        "canvas_click": 1
+      },
+      "phase_ms": {
+        "observe": 225.72,
+        "settle": 319.98,
+        "build_request": 0.6,
+        "act": 12.79,
+        "model_post": 1093.17
+      },
+      "browser_connections_opened": 0
+    },
+    {
+      "name": "popup-tab",
+      "repeat": 2,
+      "passed": true,
+      "execution": "live-agent",
+      "model_calls": 4,
+      "text_calls": 0,
+      "proof": {
+        "path": "/popup-result",
+        "has_opener": true,
+        "confirmation": "confirmed"
+      },
+      "setup_ms": 137,
+      "agent_status": "done",
+      "agent_steps": 3,
+      "agent_decisions": 4,
+      "text_prefetches": 0,
+      "verification_ms": 3,
+      "elapsed_ms": 1929,
+      "action_attempts": 3,
+      "action_count": 3,
+      "action_errors": 0,
+      "actions_by_kind": {
+        "click": 2,
+        "switch_tab": 1
+      },
+      "phase_ms": {
+        "observe": 122.69,
+        "settle": 407.69,
+        "build_request": 0.65,
+        "act": 32.26,
+        "switch": 10.29,
+        "model_post": 1203.03
+      },
+      "browser_connections_opened": 0
+    },
+    {
+      "name": "nested-scroll",
+      "repeat": 3,
+      "passed": true,
+      "execution": "live-agent",
+      "model_calls": 8,
+      "text_calls": 0,
+      "proof": {
+        "result": "nested",
+        "nested_scroll_top": 351,
+        "document_scroll_top": 0
+      },
+      "setup_ms": 123,
+      "agent_status": "done",
+      "agent_steps": 6,
+      "agent_decisions": 8,
+      "text_prefetches": 0,
+      "verification_ms": 3,
+      "elapsed_ms": 3661,
+      "action_attempts": 6,
+      "action_count": 6,
+      "action_errors": 0,
+      "actions_by_kind": {
+        "scroll": 5,
+        "click": 1
+      },
+      "phase_ms": {
+        "observe": 300.99,
+        "settle": 677.24,
+        "build_request": 2.14,
+        "act": 91.36,
+        "model_post": 2427.14
+      },
+      "browser_connections_opened": 0
+    },
+    {
+      "name": "open-shadow",
+      "repeat": 3,
+      "passed": true,
+      "execution": "live-agent",
+      "model_calls": 3,
+      "text_calls": 1,
+      "proof": {
+        "value": "Ada Lovelace",
+        "saved_name": "Ada Lovelace"
+      },
+      "setup_ms": 147,
+      "agent_status": "done",
+      "agent_steps": 2,
+      "agent_decisions": 3,
+      "text_prefetches": 0,
+      "verification_ms": 3,
+      "elapsed_ms": 2757,
+      "action_attempts": 2,
+      "action_count": 2,
+      "action_errors": 0,
+      "actions_by_kind": {
+        "fill": 1,
+        "click": 1
+      },
+      "phase_ms": {
+        "observe": 112.28,
+        "settle": 322.23,
+        "build_request": 0.66,
+        "act": 39.95,
+        "model_post": 875.68,
+        "text_post": 1238.13
+      },
+      "browser_connections_opened": 0
+    },
+    {
+      "name": "same-origin-nested-frame",
+      "repeat": 3,
+      "passed": true,
+      "execution": "live-agent",
+      "model_calls": 3,
+      "text_calls": 0,
+      "proof": {
+        "result": "frame",
+        "nested": true
+      },
+      "setup_ms": 191,
+      "agent_status": "done",
+      "agent_steps": 1,
+      "agent_decisions": 3,
+      "text_prefetches": 0,
+      "verification_ms": 1,
+      "elapsed_ms": 1782,
+      "action_attempts": 1,
+      "action_count": 1,
+      "action_errors": 0,
+      "actions_by_kind": {
+        "click": 1
+      },
+      "phase_ms": {
+        "observe": 113.01,
+        "settle": 353.44,
+        "build_request": 0.42,
+        "act": 50.43,
+        "model_post": 887.28
+      },
+      "browser_connections_opened": 0
+    },
+    {
+      "name": "cross-origin-frame",
+      "repeat": 3,
+      "passed": true,
+      "execution": "live-agent",
+      "model_calls": 3,
+      "text_calls": 0,
+      "proof": {
+        "result": "frame",
+        "message_origin": "http://localhost:34287",
+        "expected_origin": "http://localhost:34287",
+        "root_origin": "http://127.0.0.1:34287",
+        "cross_origin_blocked": true
+      },
+      "setup_ms": 160,
+      "agent_status": "done",
+      "agent_steps": 1,
+      "agent_decisions": 3,
+      "text_prefetches": 0,
+      "verification_ms": 4,
+      "elapsed_ms": 1648,
+      "action_attempts": 1,
+      "action_count": 1,
+      "action_errors": 0,
+      "actions_by_kind": {
+        "click": 1
+      },
+      "phase_ms": {
+        "observe": 83.22,
+        "settle": 388.33,
+        "build_request": 0.44,
+        "act": 34.04,
+        "model_post": 854.0
+      },
+      "browser_connections_opened": 0
+    },
+    {
+      "name": "authorized-upload",
+      "repeat": 3,
+      "passed": true,
+      "execution": "live-agent",
+      "model_calls": 3,
+      "text_calls": 0,
+      "proof": {
+        "names": [
+          "challenge.txt"
+        ],
+        "sizes": [
+          18
+        ],
+        "acknowledgement": "challenge.txt",
+        "change_events": 1
+      },
+      "setup_ms": 127,
+      "agent_status": "done",
+      "agent_steps": 1,
+      "agent_decisions": 3,
+      "text_prefetches": 0,
+      "verification_ms": 3,
+      "elapsed_ms": 1481,
+      "action_attempts": 1,
+      "action_count": 1,
+      "action_errors": 0,
+      "actions_by_kind": {
+        "upload": 1
+      },
+      "phase_ms": {
+        "observe": 77.37,
+        "settle": 332.38,
+        "build_request": 0.51,
+        "act": 17.51,
+        "model_post": 897.23
+      },
+      "browser_connections_opened": 0
+    },
+    {
+      "name": "upload-security-rejection",
+      "repeat": 3,
+      "passed": true,
+      "execution": "offline-contract",
+      "model_calls": 0,
+      "text_calls": 0,
+      "proof": {
+        "selected_files": 0,
+        "change_events": 0,
+        "acknowledgement": "",
+        "rejected_unoffered_indices": [
+          -1,
+          1,
+          true,
+          "/not-authorized.txt"
+        ]
+      },
+      "setup_ms": 123,
+      "verification_ms": 3,
+      "elapsed_ms": 147,
+      "action_attempts": 4,
+      "action_count": 0,
+      "action_errors": 4,
+      "actions_by_kind": {},
+      "phase_ms": {
+        "observe": 11.99,
+        "act": 5.86
+      },
+      "browser_connections_opened": 0
+    },
+    {
+      "name": "native-drag",
+      "repeat": 3,
+      "passed": true,
+      "execution": "live-agent",
+      "model_calls": 2,
+      "text_calls": 0,
+      "proof": {
+        "result": "dragged",
+        "trusted_start": true,
+        "trusted_drop": true,
+        "drop_events": 1
+      },
+      "setup_ms": 123,
+      "agent_status": "done",
+      "agent_steps": 1,
+      "agent_decisions": 2,
+      "text_prefetches": 0,
+      "verification_ms": 3,
+      "elapsed_ms": 1223,
+      "action_attempts": 1,
+      "action_count": 1,
+      "action_errors": 0,
+      "actions_by_kind": {
+        "drag": 1
+      },
+      "phase_ms": {
+        "observe": 78.02,
+        "settle": 222.92,
+        "build_request": 0.54,
+        "act": 264.78,
+        "model_post": 522.11
+      },
+      "browser_connections_opened": 0
+    },
+    {
+      "name": "semantic-canvas",
+      "repeat": 3,
+      "passed": true,
+      "execution": "live-agent",
+      "model_calls": 2,
+      "text_calls": 0,
+      "proof": {
+        "result": "canvas"
+      },
+      "setup_ms": 120,
+      "agent_status": "done",
+      "agent_steps": 1,
+      "agent_decisions": 2,
+      "text_prefetches": 0,
+      "verification_ms": 1,
+      "elapsed_ms": 1071,
+      "action_attempts": 1,
+      "action_count": 1,
+      "action_errors": 0,
+      "actions_by_kind": {
+        "click": 1
+      },
+      "phase_ms": {
+        "observe": 61.52,
+        "settle": 236.7,
+        "build_request": 0.16,
+        "act": 7.01,
+        "model_post": 639.11
+      },
+      "browser_connections_opened": 0
+    },
+    {
+      "name": "canvas-position-region",
+      "repeat": 3,
+      "passed": true,
+      "execution": "live-agent",
+      "model_calls": 3,
+      "text_calls": 0,
+      "proof": {
+        "result": "top-right",
+        "region": 2,
+        "trusted": true,
+        "clicks": 1
+      },
+      "setup_ms": 124,
+      "agent_status": "done",
+      "agent_steps": 1,
+      "agent_decisions": 3,
+      "text_prefetches": 0,
+      "verification_ms": 2,
+      "elapsed_ms": 1948,
+      "action_attempts": 1,
+      "action_count": 1,
+      "action_errors": 0,
+      "actions_by_kind": {
+        "canvas_click": 1
+      },
+      "phase_ms": {
+        "observe": 188.46,
+        "settle": 304.97,
+        "build_request": 0.42,
+        "act": 12.18,
+        "model_post": 1287.56
+      },
+      "browser_connections_opened": 0
+    },
+    {
+      "name": "popup-tab",
+      "repeat": 3,
+      "passed": true,
+      "execution": "live-agent",
+      "model_calls": 4,
+      "text_calls": 0,
+      "proof": {
+        "path": "/popup-result",
+        "has_opener": true,
+        "confirmation": "confirmed"
+      },
+      "setup_ms": 112,
+      "agent_status": "done",
+      "agent_steps": 3,
+      "agent_decisions": 4,
+      "text_prefetches": 0,
+      "verification_ms": 3,
+      "elapsed_ms": 1837,
+      "action_attempts": 3,
+      "action_count": 3,
+      "action_errors": 0,
+      "actions_by_kind": {
+        "click": 2,
+        "switch_tab": 1
+      },
+      "phase_ms": {
+        "observe": 130.87,
+        "settle": 447.66,
+        "build_request": 0.46,
+        "act": 38.45,
+        "switch": 7.98,
+        "model_post": 1086.54
       },
       "browser_connections_opened": 0
     }

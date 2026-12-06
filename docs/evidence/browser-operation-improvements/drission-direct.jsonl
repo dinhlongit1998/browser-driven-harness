@@ -1,0 +1,21 @@
+{"backend": "drission", "mode": "direct", "task": "iframe", "rep": 1, "ok": true, "status": "executed", "model_calls": 0, "text_calls": 0, "elapsed_ms": 122}
+{"backend": "drission", "mode": "direct", "task": "iframe_cross", "rep": 1, "ok": true, "status": "executed", "model_calls": 0, "text_calls": 0, "elapsed_ms": 126}
+{"backend": "drission", "mode": "direct", "task": "iframe", "rep": 2, "ok": true, "status": "executed", "model_calls": 0, "text_calls": 0, "elapsed_ms": 115}
+{"backend": "drission", "mode": "direct", "task": "iframe_cross", "rep": 2, "ok": true, "status": "executed", "model_calls": 0, "text_calls": 0, "elapsed_ms": 131}
+{"backend": "drission", "mode": "direct", "task": "iframe", "rep": 3, "ok": true, "status": "executed", "model_calls": 0, "text_calls": 0, "elapsed_ms": 128}
+{"backend": "drission", "mode": "direct", "task": "iframe_cross", "rep": 3, "ok": true, "status": "executed", "model_calls": 0, "text_calls": 0, "elapsed_ms": 134}
+{"backend": "drission", "mode": "direct", "task": "iframe", "rep": 4, "ok": true, "status": "executed", "model_calls": 0, "text_calls": 0, "elapsed_ms": 129}
+{"backend": "drission", "mode": "direct", "task": "iframe_cross", "rep": 4, "ok": true, "status": "executed", "model_calls": 0, "text_calls": 0, "elapsed_ms": 126}
+{"backend": "drission", "mode": "direct", "task": "iframe", "rep": 5, "ok": true, "status": "executed", "model_calls": 0, "text_calls": 0, "elapsed_ms": 120}
+{"backend": "drission", "mode": "direct", "task": "iframe_cross", "rep": 5, "ok": true, "status": "executed", "model_calls": 0, "text_calls": 0, "elapsed_ms": 122}
+{"backend": "drission", "mode": "direct", "task": "iframe", "rep": 6, "ok": true, "status": "executed", "model_calls": 0, "text_calls": 0, "elapsed_ms": 131}
+{"backend": "drission", "mode": "direct", "task": "iframe_cross", "rep": 6, "ok": true, "status": "executed", "model_calls": 0, "text_calls": 0, "elapsed_ms": 130}
+{"backend": "drission", "mode": "direct", "task": "iframe", "rep": 7, "ok": true, "status": "executed", "model_calls": 0, "text_calls": 0, "elapsed_ms": 119}
+{"backend": "drission", "mode": "direct", "task": "iframe_cross", "rep": 7, "ok": true, "status": "executed", "model_calls": 0, "text_calls": 0, "elapsed_ms": 123}
+{"backend": "drission", "mode": "direct", "task": "iframe", "rep": 8, "ok": true, "status": "executed", "model_calls": 0, "text_calls": 0, "elapsed_ms": 121}
+{"backend": "drission", "mode": "direct", "task": "iframe_cross", "rep": 8, "ok": false, "status": "error", "reason": "The text field lost focus before typing; inspect before retrying.", "elapsed_ms": 48}
+{"backend": "drission", "mode": "direct", "task": "iframe", "rep": 9, "ok": true, "status": "executed", "model_calls": 0, "text_calls": 0, "elapsed_ms": 134}
+{"backend": "drission", "mode": "direct", "task": "iframe_cross", "rep": 9, "ok": true, "status": "executed", "model_calls": 0, "text_calls": 0, "elapsed_ms": 126}
+{"backend": "drission", "mode": "direct", "task": "iframe", "rep": 10, "ok": true, "status": "executed", "model_calls": 0, "text_calls": 0, "elapsed_ms": 117}
+{"backend": "drission", "mode": "direct", "task": "iframe_cross", "rep": 10, "ok": false, "status": "error", "reason": "The text field lost focus before typing; inspect before retrying.", "elapsed_ms": 46}
+{"backend": "drission", "mode": "direct", "task": "lifecycle", "ok": true, "browser_connections": 1, "distinct_tabs": true, "borrowed_tab_kept": true, "matching_response": true, "listener_isolated": true, "other_tab_kept": true, "targets_restored": true}

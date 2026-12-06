@@ -2,12 +2,14 @@
 
 import argparse
 import json
+import sys
 import threading
 import time
+from contextlib import contextmanager, nullcontext
 from functools import partial
 from http.server import SimpleHTTPRequestHandler
 from pathlib import Path
-import sys
+from unittest.mock import patch
 
 CONTROL_TASKS = {
     "duplicate_controls": ("Open the editor for order #1024.", "Edit · in Order #1024", "Editing order #1024"),
@@ -17,6 +19,30 @@ DENSE_GOAL = "Review order #1024 using its review button. Do not review any othe
 DENSE_OUTCOME = "Reviewed order #1024"
 DENSE_SCOPE = "#review-panel"
 DENSE_TASKS = ("dense_page", "dense_page_scoped")
+
+
+@contextmanager
+def measure_dense_decision(metrics):
+    """Record the actual first decision body, not a separate pre-run observation."""
+    from jev_ultrafast import model
+    from jev_ultrafast.context import request_bytes
+
+    post = model.post_json
+
+    def measured(url, key, body, **kwargs):
+        if not metrics and "operation" in body.get("questions", {}):
+            state = body["state"]
+            clicks = body["questions"].get("click_target", {}).get("criteria", {})
+            metrics.update(initial_decision_bytes=request_bytes(body), review_target_offered=any(
+                e["label"] == "Review order #1024" and e["index"] in clicks for e in state["elements"]
+            ))
+            metrics.update({k: state["context"][k] for k in (
+                "observed_count", "offered_count", "omitted_count", "snapshot_omitted_actions",
+            )})
+        return post(url, key, body, **kwargs)
+
+    with patch.object(model, "post_json", measured):
+        yield
 
 
 def direct(page, name):
@@ -49,9 +75,19 @@ def direct(page, name):
         css("#free")
         css('[data-place="Casa Flora"]')
     elif name in ("iframe", "iframe_cross"):
-        css("iframe", (48, 62))
-        text("test@example.com")
-        css("iframe", (60, 108))
+        # Renderer attachment can lag root navigation. Wait only for observation, never replay input.
+        for kind, label in (("fill", "Email address"), ("click", "Subscribe")):
+            deadline = time.monotonic() + 2
+            while True:
+                observed = page.observe(screenshot=False)
+                matches = [a for a in observed["actions"]
+                           if a["kind"] == kind and a.get("frame_id") and label in a["label"]]
+                if len(matches) == 1:
+                    break
+                if matches or time.monotonic() >= deadline:
+                    raise RuntimeError(f"Expected exactly one observed frame control: {label}")
+                time.sleep(0.03)
+            page.act(matches[0], observed, text="test@example.com" if kind == "fill" else None)
     elif name == "shadow":
         root = "document.querySelector('promo-box').shadowRoot"
         click(f"{root}.getElementById('code')")
@@ -230,7 +266,8 @@ def main():
     else:
         if args.cdp_ws:
             parser.error("for Harness configure BU_CDP_WS instead of --cdp-ws")
-        from jev_helpers import Browser as open_page, jev_run, jev_snapshot
+        from jev_helpers import Browser as open_page
+        from jev_helpers import jev_run, jev_snapshot
 
         kwargs = {}
 
@@ -250,19 +287,6 @@ def main():
                     started = time.perf_counter()
                     try:
                         metrics = {}
-                        if name in DENSE_TASKS:
-                            from jev_ultrafast.context import build_request, request_bytes
-                            from jev_ultrafast.model import action_space
-
-                            snapshot = page.observe(screenshot=False)
-                            body, _ = build_request(snapshot, task["goal"], [], *action_space(snapshot["actions"]))
-                            metrics = {
-                                "initial_decision_bytes": request_bytes(body),
-                                "snapshot_omitted_actions": snapshot["omitted_actions"],
-                                "review_target_offered": any(
-                                    element["label"] == "Review order #1024" for element in body["state"]["elements"]
-                                ),
-                            }
                         try:
                             if name == "snapshot_diff":
                                 result = snapshot_diff_case(page, jev_snapshot, **kwargs)
@@ -271,13 +295,14 @@ def main():
                                 result = {"status": "executed", "model_calls": 0, "text_calls": 0,
                                           "elapsed_ms": round((time.perf_counter() - started) * 1000)}
                             else:
-                                run = jev_run(
-                                    task["goal"], tab_id=page.target, max_steps=args.max_steps,
-                                    scope_selector=scope,
-                                    done_when=(lambda observed: DENSE_OUTCOME in observed["text"])
-                                    if name in DENSE_TASKS else None,
-                                    **kwargs,
-                                )
+                                with measure_dense_decision(metrics) if name in DENSE_TASKS else nullcontext():
+                                    run = jev_run(
+                                        task["goal"], tab_id=page.target, max_steps=args.max_steps,
+                                        scope_selector=scope,
+                                        done_when=(lambda observed: DENSE_OUTCOME in observed["text"])
+                                        if name in DENSE_TASKS else None,
+                                        **kwargs,
+                                    )
                                 result = {key: run[key] for key in (
                                     "status", "reason", "elapsed_ms", "steps", "model_calls", "text_calls",
                                     "decision_request_bytes",
@@ -292,7 +317,8 @@ def main():
                             ok = bool(task["check"](page))
                     finally:
                         page.close()
-                    ok = ok and result["status"] != "error"
+                    ok = ok and (result["status"] == "done" if args.mode == "jev"
+                                 else result["status"] in {"verified", "executed"})
                     passed &= ok
                     print(json.dumps(dict(backend=args.backend, mode=args.mode, task=name, rep=rep, ok=ok,
                                           **metrics, **result)),

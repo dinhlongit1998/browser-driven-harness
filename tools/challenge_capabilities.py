@@ -26,7 +26,7 @@ import tempfile
 import threading
 import time
 from collections import Counter
-from contextlib import contextmanager
+from contextlib import ExitStack, contextmanager
 from dataclasses import dataclass
 from html import escape
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -490,7 +490,7 @@ class GeminiAgent(Agent):
     def _warm_connections(self):
         model.warm_connections(GEMINI_URL)
 
-    def _choose(self, page, goal, history):
+    def _choose(self, page, goal, history, *, visual):
         return model.choose(page, goal, history, send=send_gemini)
 
 
@@ -501,13 +501,19 @@ class CallCounter:
         self.client = client
         self.decision_url = decision_url
         self.counts = Counter()
+        self.post_seconds = Counter()
         self.lock = threading.Lock()
 
     def post(self, url, *args, **kwargs):
         kind = "model_calls" if str(url) == self.decision_url else "text_calls"
         with self.lock:
             self.counts[kind] += 1
-        return self.client.post(url, *args, **kwargs)
+        started = time.perf_counter()
+        try:
+            return self.client.post(url, *args, **kwargs)
+        finally:
+            with self.lock:
+                self.post_seconds[kind] += time.perf_counter() - started
 
     def __getattr__(self, name):
         return getattr(self.client, name)
@@ -518,6 +524,17 @@ def trace_actions():
     """Count attempted/returned actions without replacing decisions or browser input."""
     counts = Counter()
     kinds = Counter()
+    durations = Counter()
+
+    def timed(name, operation):
+        def run(*args, **kwargs):
+            started = time.perf_counter()
+            try:
+                return operation(*args, **kwargs)
+            finally:
+                durations[name] += time.perf_counter() - started
+        return run
+
     original_act = Browser.act
     original_switch = TabManager.switch
 
@@ -538,8 +555,14 @@ def trace_actions():
     def switch(manager, index):
         return trace("switch_tab", original_switch, manager, index)
 
-    with patch.object(Browser, "act", act), patch.object(TabManager, "switch", switch):
-        yield counts, kinds
+    with ExitStack() as patches:
+        for owner, name, operation in (
+            (Browser, "act", act), (TabManager, "switch", switch),
+            (Browser, "observe", Browser.observe), (Browser, "settle", Browser.settle),
+            (model, "build_request", model.build_request),
+        ):
+            patches.enter_context(patch.object(owner, name, timed(name, operation)))
+        yield counts, kinds, durations
 
 
 def run_case(case, origin, repeat, *, live=False, max_steps=20, provider=None):
@@ -557,7 +580,7 @@ def run_case(case, origin, repeat, *, live=False, max_steps=20, provider=None):
     if provider:
         result["provider"] = provider
     # Disabling speculative text avoids outliving per-case accounting; no model decisions change.
-    with trace_actions() as (counts, kinds), patch.object(model, "CLIENT", counter):
+    with trace_actions() as (counts, kinds, durations), patch.object(model, "CLIENT", counter):
         try:
             if use_agent:
                 agent_class = GeminiAgent if provider == "gemini" else Agent
@@ -614,6 +637,9 @@ def run_case(case, origin, repeat, *, live=False, max_steps=20, provider=None):
                            ("action_attempts", "action_count", "action_errors")})
             result["actions_by_kind"] = dict(kinds)
             result.update({key: counter.counts[key] for key in ("model_calls", "text_calls")})
+            result["phase_ms"] = {name: round(seconds * 1000, 2) for name, seconds in durations.items()}
+            result["phase_ms"].update({key.replace("_calls", "_post"): round(seconds * 1000, 2)
+                                       for key, seconds in counter.post_seconds.items()})
             # Every browser-level connection may cost the user another "Allow remote debugging" prompt.
             result["browser_connections_opened"] = drission_transport.CONNECTIONS - connections_before
             try:
@@ -745,6 +771,7 @@ def main():
         "call_counting": "actual model/text HTTP POST attempts, including retries and failures",
         "action_counting": "returned Browser.act and TabManager.switch calls; not outcome proof",
         "timing_scope": "browser setup through independent verification; cleanup excluded",
+        "phase_timing_scope": "inclusive per-case totals; nested phases overlap; POST excludes retry sleeps",
         "text_prefetch_enabled": False,
         **{key: sum(row[key] for row in results) for key in
            ("action_attempts", "action_count", "action_errors", "model_calls", "text_calls")},

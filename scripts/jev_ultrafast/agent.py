@@ -19,7 +19,6 @@ from .model import (
     field_text,
     screen_needed,
     selected_action,
-    text_image,
     verify_screen_text,
     warm_connections,
 )
@@ -115,13 +114,65 @@ def text_key(action, page, context, image=None):
     return action.get("frame_id"), action["node"], document, json.dumps(context, sort_keys=True), pixels
 
 
-def with_pixels(page):
-    """In visual mode the screenshot is page content: a canvas redraw changes nothing the DOM reports, and progress
-    there must still count. Idempotent, so a page that settle() returned unchanged keeps its fingerprint."""
-    if "screenshot" in page and "pixels" not in page:
-        page["pixels"] = hashlib.sha256(page["screenshot"].encode()).hexdigest()
-        page["fingerprint"] = hashlib.sha256((page["fingerprint"] + page["pixels"]).encode()).hexdigest()
-    return page
+def screen_document(page):
+    # Focus may change during typing; the document, scroll, viewport and child documents
+    # must still be the ones in which a viewport-relative field was observed.
+    return (page["url"], page["page_key"][:6], page["w"], page["h"],
+            {fid: (f["url"], f["marker"][0]) for fid, f in page.get("frames", {}).items()})
+
+
+def screen_route(page):
+    """The DOM evidence for escalating a decision; do not retain image bytes as permission."""
+    if not can_see(page) or not page.get("page_key"):
+        return None
+    tab = next((t["index"] for t in page.get("tabs", ()) if t["active"]), None)
+    return tab, screen_document(page), page["fingerprint"], page["visual_regions"]
+
+
+def decision_page(browser, page, capture_page, blocked_route=None):
+    """Recheck eligibility on the actual observation that carries the pixels."""
+    automatic = screen_needed(page)
+    if not automatic and blocked_route is None:
+        return page, False
+    route = screen_route(page)
+    if route is None or (not automatic and route != blocked_route):
+        return page, False
+    current = capture_page()
+    visual = bool(current.get("screenshot")) and route == screen_route(current)
+    if visual and not browser.fresh(current):
+        # The DOM and JPEG are separate browser reads. Do not send pixels across a navigation during capture.
+        raise StalePage("Page changed while capturing the screen. Choose again.")
+    return current, visual
+
+
+def visual_input_image(browser, page, action):
+    """Never send a pending screen to the text helper after its pixels or permission changed."""
+    if not can_see(page) or not browser.fresh(page, action):
+        raise StalePage("Screen field changed or visual fallback is disabled. Choose again.")
+    return page["screenshot"]
+
+
+def read_screen_text(browser, before, after, action, text):
+    """None means no request: the image cannot establish what happened in the original field."""
+    if not can_see(after) or not after.get("screenshot") or not after.get("page_key"):
+        return None
+    region = next((r for r in before["visual_regions"] if r["node"] == action["node"]), None)
+    if region is None or region not in after["visual_regions"] or screen_document(before) != screen_document(after):
+        return None
+    if region["kind"] in {"frame", "iframe"} and (before.get("omitted_frames") or after.get("omitted_frames")):
+        return None
+    try:
+        if not browser.fresh(after, action):
+            return None
+    except Exception:
+        return None
+    try:
+        return verify_screen_text(after["screenshot"], action, text)
+    except Exception:
+        return False
+
+
+UNCERTAIN_SCREEN_TEXT = "Screen text readback uncertain; inspect the field before submitting."
 
 
 class Agent:
@@ -129,8 +180,8 @@ class Agent:
     done_when = None
     done_min_confidence = DONE_MIN_CONFIDENCE
     terminal_vote = None
-    # Set once a page needs pixels: subsequent observations carry a screenshot and decisions offer screen operations.
-    visual = False
+    # A DOM-only BLOCKED authorizes escalation only while this exact tab/document/route survives.
+    _blocked_screen = None
 
     def __init__(self, url, goals, *, record_dir=None, screenshots=False, max_steps=MAX_STEPS,
                  done_when=None, allowed_files=()):
@@ -144,6 +195,7 @@ class Agent:
         self.done_when = done_when
         self._warm_connections()  # overlaps TLS setup with page load
         self.browser = Browser(url, allowed_files=allowed_files)
+        self.browser.observation_goal = task
         self.tabs = None
         self.record_dir = Path(record_dir) if record_dir else None
         self.screenshots = screenshots or bool(record_dir)
@@ -171,6 +223,7 @@ class Agent:
         agent.max_steps = max_steps
         agent.done_when = done_when
         agent.browser = browser
+        browser.observation_goal = task
         from .uploads import AuthorizedUploads
         browser.uploads = AuthorizedUploads(allowed_files)
         agent.tabs = None
@@ -187,17 +240,17 @@ class Agent:
     def _warm_connections(self):
         warm_connections()
 
-    def _choose(self, page, goal, history):
-        return choose(page, goal, history, visual=self.visual)
+    def _choose(self, page, goal, history, *, visual):
+        return choose(page, goal, history, visual=visual)
 
     def _with_tabs(self, page):
         return self.tabs.observe_page(page) if self.tabs else page
 
-    def _observe(self):
+    def _observe(self, *, screenshot=False):
         previous = self.state["page"]
-        current = self._with_tabs(self.state["browser"].observe(screenshot=self.screenshots or self.visual))
-        if self.visual:
-            with_pixels(current)
+        current = self._with_tabs(self.state["browser"].observe(screenshot=self.screenshots or screenshot))
+        if self._blocked_screen is not None and self._blocked_screen != screen_route(current):
+            self._blocked_screen = None
         self.state["element_diff"] = element_diff(previous, current)
         self.state["page"] = current
         self.observed_at = time.perf_counter()
@@ -273,11 +326,9 @@ class Agent:
         if not recent and not state["browser"].fresh(state["page"]):
             self._observe()
         previous = state["page"]
-        state["page"] = state["browser"].settle(previous, screenshot=self.screenshots or self.visual)
+        state["page"] = state["browser"].settle(previous, screenshot=self.screenshots)
         if state["page"] is not previous:
             state["page"] = self._with_tabs(state["page"])
-            if self.visual:
-                with_pixels(state["page"])
             state["element_diff"] = element_diff(previous, state["page"])
         state["decision"] = None
         if self.done_when and self.done_when(state["page"]):
@@ -287,12 +338,14 @@ class Agent:
             return
         if len(state["decisions"]) >= self.max_steps * 2:
             raise ValueError("Reached the demo's model-call budget")
-        if not self.visual and screen_needed(state["page"]):
-            self.visual = True
-        if self.visual and "screenshot" not in state["page"]:
-            self._observe()
-        self._prefetch_text(state["page"])
-        state["decision"] = self._choose(state["page"], state["goal"], state["history"])
+        page, visual = decision_page(state["browser"], state["page"], lambda: self._observe(screenshot=True),
+                                     self._blocked_screen)
+        if not visual:
+            self._blocked_screen = None
+            if not self.screenshots:
+                page.pop("screenshot", None)
+        self._prefetch_text(page)
+        state["decision"] = self._choose(page, state["goal"], state["history"], visual=visual)
         state["decisions"].append(
             {
                 **state["decision"],
@@ -315,12 +368,9 @@ class Agent:
             if not state["browser"].fresh(page):
                 state["status"] = "ready"
                 raise StalePage("Page changed since the decision. Choose again.")
-            if selected == "BLOCKED" and not self.visual and can_see(state["page"]):
-                # The DOM offers nothing useful, but canvases, frames, or plugins are visible: decide again on the
-                # screenshot before counting a BLOCKED vote.
-                self.visual = True
+            if selected == "BLOCKED" and not decision.get("visual") and (route := screen_route(page)) is not None:
+                self._blocked_screen = route
                 self.terminal_vote = None
-                self._observe()
                 state["status"] = "ready"
                 return
             vote, self.terminal_vote = self.terminal_vote, selected
@@ -352,10 +402,13 @@ class Agent:
             raise ValueError(f"Stopped at the {self.max_steps}-action demo budget")
         text, helper = None, None
         if action["kind"] in {"fill", "visual_type"}:
-            if not state["browser"].fresh(page):
+            if action["kind"] == "visual_type":
+                image = visual_input_image(state["browser"], page, action)
+            elif not state["browser"].fresh(page):
                 raise StalePage("Page changed before text generation. Choose again.")
+            else:
+                image = None
             context = field_context(state["goal"], action, page, state["history"])
-            image = text_image(action, page)
             key = text_key(action, page, context, image)
             prefetched = getattr(self, "prefetched", {}).pop(key, None)
             if self.pending_text and self.pending_text[0] == key:
@@ -405,18 +458,22 @@ class Agent:
             try:
                 state["browser"] = self.tabs.switch(action["index"])
                 state["browser"].uploads = self.tabs.root.uploads
+                state["browser"].observation_goal = state["goal"]
             except StalePage:
                 raise
             except Exception:
                 state["status"] = "blocked"
                 state["reason"] = "Tab switch outcome unknown; inspect tabs before continuing."
                 raise
+            self._blocked_screen = None
             self.terminal_vote = None
             record()
             self._observe()
             state["history"][-1].update(page_changed=True, url=state["page"]["url"])
             state["status"] = "ready"
             return
+        if action["kind"] in {"visual_type", "visual_click"} and not can_see(page):
+            raise StalePage("Visual fallback is disabled. Choose again.")
         # Browser.act checks freshness immediately before input, including after text generation.
         try:
             result = state["browser"].act(action, page, text=text)
@@ -438,30 +495,36 @@ class Agent:
             state["status"] = "blocked"
             state["reason"] = "Screen target did not focus an editable field; no text entered."
             return
+        needs_readback = action["kind"] == "visual_type" and typed == "unverified"
+        # Observing a pixel-only action's effect does not authorize another decision image.
+        track_pixels = can_see(page) and (decision.get("visual") or action["kind"] in {"visual_type", "visual_click"})
         try:
-            self._observe()
+            self._observe(screenshot=bool(track_pixels))
         except Exception:
             # The action stays logged with page_changed=None, which still counts toward the no-progress stop.
             state["elapsed_ms"] = round((time.perf_counter() - state["started_at"]) * 1000)
+            if needs_readback:
+                state["status"], state["reason"] = "blocked", UNCERTAIN_SCREEN_TEXT
+                return
             if stalled(state["history"]):
                 state["status"], state["reason"] = "blocked", STALLED
             raise
         state["elapsed_ms"] = round((time.perf_counter() - state["started_at"]) * 1000)
         state["history"][-1].update(
-            page_changed=state["page"]["fingerprint"] != page["fingerprint"],
+            page_changed=(state["page"]["fingerprint"] != page["fingerprint"]
+                          or bool(track_pixels and state["page"].get("screenshot") != page.get("screenshot"))),
             url=state["page"]["url"],
             elapsed_ms=state["elapsed_ms"],
         )
-        if action["kind"] == "visual_type" and typed == "unverified":
-            # The DOM cannot read this field. Continue only if the new screenshot shows the exact text.
-            state["visual_readbacks"] = state.get("visual_readbacks", 0) + 1
-            try:
-                shown = verify_screen_text(state["page"]["screenshot"], action, text)
-            except Exception:
-                shown = False
+        shown = read_screen_text(state["browser"], page, state["page"], action, text) if needs_readback else None
+        if not self.screenshots:
+            state["page"].pop("screenshot", None)
+        if needs_readback:
+            if shown is not None:
+                state["visual_readbacks"] = state.get("visual_readbacks", 0) + 1
             if not shown:
                 state["status"] = "blocked"
-                state["reason"] = "Screen text readback uncertain; inspect the field before submitting."
+                state["reason"] = UNCERTAIN_SCREEN_TEXT
                 return
             state["history"][-1]["typed"] = "visual_verified"
         if state["record"]:

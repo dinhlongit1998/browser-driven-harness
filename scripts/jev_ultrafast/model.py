@@ -176,7 +176,7 @@ def visual_enabled():
 
 def can_see(page):
     """The page has observed regions the DOM cannot describe, so a screenshot decision could reach them."""
-    return visual_enabled() and bool(page.get("visual_regions"))
+    return visual_enabled() and page.get("scope_selector") is None and bool(page.get("visual_regions"))
 
 
 def screen_needed(page):
@@ -231,6 +231,8 @@ def choose(state, goal, history, visual=False, *, send=None):
     The default transport is TypeSafe. An alternative `send(body)` returns the same typed choice answers.
     In visual mode the request also includes Box heads and a viewport screenshot.
     """
+    # Capture for the inspector or recording is not permission to send pixels. Gate the actual request.
+    visual = bool(visual and can_see(state) and state.get("screenshot"))
     elements, targets, controls = action_space(state["actions"])
     body, targets = build_request(state, goal, history, elements, targets, controls,
                                   screenshot=state["screenshot"] if visual else None)
@@ -299,13 +301,10 @@ def selected_action(decision, page):
     return decision.get("action") or next(a for a in page["actions"] if a["id"] == decision["choice"])
 
 
-def text_image(action, page):
-    """The screenshot a screen field's text helper sees: the field's own label may exist only as pixels."""
-    return page.get("screenshot") if action["kind"] == "visual_type" else None
-
-
 def verify_screen_text(screenshot, action, text):
     """Probabilistic visual readback of text typed where DOM cannot read it. Never equal to DOM verification."""
+    if not visual_enabled():
+        return False
     key = os.environ.get("TYPESAFE_API_KEY")
     if not key:
         raise ValueError("Visual readback needs TYPESAFE_API_KEY.")
@@ -347,6 +346,8 @@ def unfence(content):
 
 def field_text(context, image=None):
     """The value to type. `image` (base64 JPEG) is the screenshot a screen field was located on."""
+    if image is not None and not visual_enabled():
+        raise ValueError("Visual fallback is disabled; no screenshot sent.")
     key = os.environ.get("TEXT_MODEL_API_KEY")
     if not key:
         raise ValueError("TYPE_TEXT needs TEXT_MODEL_API_KEY; no text is hardcoded or guessed by the executor.")

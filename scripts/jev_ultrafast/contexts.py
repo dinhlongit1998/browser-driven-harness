@@ -9,6 +9,8 @@ that frame, and use `fresh(ref)` in addition to the snapshot's normal page/guard
 
 from dataclasses import dataclass
 
+from .context import limit_snapshot
+
 
 class FrameGone(ValueError):
     """A frame, its owner element, or its execution world was replaced."""
@@ -152,7 +154,7 @@ class FrameContexts:
         finally:
             self._send(session, "Runtime.releaseObjectGroup", objectGroup="jev-frame-scan")
 
-    def observe_frames(self, *, max_frames=64):
+    def observe_frames(self, *, max_frames=64, goal=None):
         """Return independent child snapshots, each with its own namespace and guards.
 
         A frame that navigates or is detached while enumerating is skipped. The
@@ -194,6 +196,7 @@ class FrameContexts:
                     if not isinstance(page, dict):
                         self.omitted_frames += 1
                         continue
+                    limit_snapshot(page, goal)
                     ref = FrameRef(frame_id, child_session, context_id, identity[0],
                                    identity[1], chain)
                     result.append(FrameSnapshot(ref, page))

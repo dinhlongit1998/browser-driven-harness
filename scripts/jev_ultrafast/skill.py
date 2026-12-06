@@ -18,10 +18,7 @@ from .model import (
     choose,
     field_context,
     field_text,
-    screen_needed,
     selected_action,
-    text_image,
-    verify_screen_text,
 )
 from .observation import document_id, manual_diff, manual_observation
 from .tabs import TabManager, UnsupportedTabs
@@ -136,6 +133,7 @@ class Skill:
             root.uploads = AuthorizedUploads(allowed_files)
             root.scope_selector = scope_selector
             manager, browser = self._tabs(root, self.tab_state) if scope_selector is None else (None, root)
+            browser.observation_goal = goal
 
             def observe(screenshot):
                 page = browser.observe(screenshot=screenshot)
@@ -143,15 +141,13 @@ class Skill:
                 return manager.observe_page(page) if manager else page
 
             page = observe(False)
-            visual = screen_needed(page)
-            if visual:
-                page = observe(True)
+            page, visual = loop.decision_page(browser, page, lambda: observe(True))
             decision = choose(page, goal, [], visual=visual)
-            if decision["choice"] == "BLOCKED" and not visual and can_see(page):
-                # Nothing in the element table helps, but canvases, frames, or plugins are visible.
-                visual = True
-                page = observe(True)
-                decision = choose(page, goal, [], visual=True)
+            if decision["choice"] == "BLOCKED" and not visual and (route := loop.screen_route(page)) is not None:
+                page, visual = loop.decision_page(browser, page, lambda: observe(True), route)
+                decision = choose(page, goal, [], visual=visual)
+            if not visual:
+                page.pop("screenshot", None)
             self.tab_state = manager.export_observation() if manager else None
             action = None if decision["choice"] in {"DONE", "BLOCKED"} else selected_action(decision, page)
         finally:
@@ -191,11 +187,10 @@ class Skill:
             return {"executed": choice}
         action = selected_action(decision, page)
         text = None
-        if action["kind"] in {"fill", "visual_type"}:
+        if action["kind"] == "fill":
             context = field_context(goal, action, page, [])
-            image = text_image(action, page)
             try:
-                text, _ = field_text(context) if image is None else field_text(context, image)
+                text, _ = field_text(context)
             except MissingValue as missing:
                 return {"executed": None, "blocked": str(missing)}
         root = self._attach(**pending["target"])
@@ -204,35 +199,45 @@ class Skill:
             root.uploads = pending["uploads"]
             root.scope_selector = page.get("scope_selector")
             manager, browser = self._tabs(root, pending["tabs"]) if root.scope_selector is None else (None, root)
-            if action["kind"] == "switch_tab":
-                if manager is None:
-                    raise StalePage("Observed tab manager is unavailable")
-                manager.switch(action["index"])
-                self.tab_state = manager.export_observation()
-                result = {"executed": action["id"]}
-            else:
-                result = browser.act(action, page, text=text)
-        except StalePage:
-            raise  # Rejected before any input, so choosing again is safe.
-        except Exception as error:
-            # Input may already have reached the page and the decision is consumed: never blindly act again.
-            raise RuntimeError(
-                f"{action['label']}: outcome unknown after a browser error; inspect the page before continuing."
-            ) from error
-        else:
+            browser.observation_goal = goal
+            if action["kind"] == "visual_type":
+                image = loop.visual_input_image(browser, page, action)
+                try:
+                    text, _ = field_text(field_context(goal, action, page, []), image)
+                except MissingValue as missing:
+                    return {"executed": None, "blocked": str(missing)}
+            if action["kind"] in {"visual_type", "visual_click"} and not can_see(page):
+                raise StalePage("Visual fallback is disabled. Choose again.")
+            try:
+                if action["kind"] == "switch_tab":
+                    if manager is None:
+                        raise StalePage("Observed tab manager is unavailable")
+                    manager.switch(action["index"])
+                    self.tab_state = manager.export_observation()
+                    result = {"executed": action["id"]}
+                else:
+                    result = browser.act(action, page, text=text)
+            except StalePage:
+                raise  # Rejected before any input, so choosing again is safe.
+            except Exception as error:
+                # Input may already have reached the page and the decision is consumed: never blindly act again.
+                raise RuntimeError(
+                    f"{action['label']}: outcome unknown after a browser error; inspect the page before continuing."
+                ) from error
             typed, blocked = (result or {}).get("typed"), None
             if typed == "missed":
                 blocked = "Screen target did not focus an editable field; no text entered."
             elif action["kind"] == "visual_type" and typed == "unverified":
                 # The DOM cannot read this field; only an exact on-screen match counts, and never as DOM proof.
                 try:
-                    shown = verify_screen_text(browser.observe(screenshot=True)["screenshot"], action, text)
+                    after = browser.observe(screenshot=can_see(page))
+                    shown = loop.read_screen_text(browser, page, after, action, text)
                 except Exception:
                     shown = False
                 if shown:
                     typed = "visual_verified"
                 else:
-                    blocked = "Screen text readback uncertain; inspect the field before submitting."
+                    blocked = loop.UNCERTAIN_SCREEN_TEXT
         finally:
             if manager:
                 manager.close()

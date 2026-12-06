@@ -1,0 +1,47 @@
+moving target clicked at its current location
+unrelated offscreen text does not invalidate
+visible context invalidates
+accessible label invalidates
+field property invalidates
+checkbox property invalidates
+disabled target invalidates
+read-only field invalidates
+hidden target invalidates
+replaced node invalidates
+dropdown option invalidates
+overlay blocked before input
+click guard accepts unrelated visible updates; terminal guard rejects them
+nearby price invalidates action-specific guard
+form value invalidates action-specific guard
+form toggle invalidates action-specific guard
+target replacement invalidates action-specific guard
+native controls expose only supported operations and safe values
+native dropdown selects an observed option
+real text input waits for asynchronous combobox suggestions
+typed text is read back; a field that drops it is reported unverified
+dropdown option relabel invalidates even past the scope text limit
+scroll-into-view rescues a target pushed out of the viewport
+click escapes a midpoint cover via a clear interior point
+observation after a click waits out a closing transition
+WAIT returns when loading content arrives (427 ms)
+WAIT on a page that stays still returns early (519 ms)
+WAIT outlasts a request in flight after an early change (1461 ms)
+the observation after a click waits for a short request
+toggle button pressed state is observed and guarded
+controls clipped by a scroll container or under a banner are not offered
+a partly clipped control is clicked on its visible part
+covering a control does not invalidate the observation
+a link wrapped over two lines is clicked on a visible fragment
+a row whose content layer sits above its link is offered and clicked
+hidden radios and checkboxes (clipped, transparent, off-screen) are clicked via their labels
+typing stops when a click or key handler moves focus to another field
+a field that opens its own search popup is typed into through that popup
+date, time, and month inputs take ISO values and reject anything else
+dropdown selects the observed option position, not the first matching value
+a form field named innerText does not break observation or guards
+hidden-dialog file inputs are skipped; multiple inputs attach every file once
+nested scroll routes the wheel to the observed container, by three-quarters of it
+a covered frame target is stale before any input
+navigation invalidates the old document
+a failed initial load closes its own window
+PASS: 46 browser guard checks; no model calls

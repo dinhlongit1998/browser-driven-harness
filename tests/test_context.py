@@ -192,3 +192,27 @@ def test_budget_omits_canvas_region_group_without_leaving_executable_orphan_targ
     assert "canvas_click_target" not in body["questions"]
     assert "CANVAS_CLICK" not in body["questions"]["operation"]["criteria"]
     assert "DONE" not in body["questions"]["operation"]["criteria"]
+
+
+@pytest.mark.parametrize("position", [0, 40, 79])
+def test_budget_offers_exact_goal_target_among_similarly_numbered_controls(position):
+    target = action(730, label="Reopen invoice #81")
+    controls = [action(i, label=f"Reopen invoice #{8100 + i} · " + "詳" * 400) for i in range(79)]
+    controls.insert(position, target)
+    body = build(page(controls, omitted_actions=12), goal="Please reopen invoice #81.", budget=65536)
+    clicks = body["questions"]["click_target"]["criteria"]
+    context = body["state"]["context"]
+    assert size(body) <= 65536 and 0 < len(clicks) < len(controls)
+    assert any(e["index"] == "730" and e["label"] == target["label"] for e in body["state"]["elements"])
+    assert "730" in clicks and "DONE" not in body["questions"]["operation"]["criteria"]
+    observed = len(controls) + 12  # controls in this snapshot plus the actions it already omitted
+    assert context["observed_count"] == observed
+    assert context["offered_count"] == len(clicks) and context["omitted_count"] == observed - len(clicks)
+
+
+def test_oversized_goal_matching_group_does_not_hide_smaller_actions():
+    actions = [action(9, "select", label="Violet → " + "x" * 8000, option_index=1),
+               action(13, label="Violet preview")]
+    body = build(page(actions), goal="Inspect Violet", budget=6000)
+    assert set(body["questions"]["click_target"]["criteria"]) == {"13"}
+    assert "select_target" not in body["questions"] and body["state"]["context"]["incomplete"]

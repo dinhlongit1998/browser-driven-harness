@@ -6,7 +6,7 @@ from urllib.parse import quote
 
 from jev_ultrafast import model
 from jev_ultrafast.browser import Browser, StalePage
-from jev_ultrafast.context import request_bytes
+from jev_ultrafast.context import build_request, request_bytes
 from jev_ultrafast.observation import element_diff
 
 HTML = """<!doctype html><title>Snapshot checks</title>
@@ -20,6 +20,85 @@ HTML = """<!doctype html><title>Snapshot checks</title>
 
 def indices(page):
     return {e["label"]: e["index"] for e in model.action_space(page["actions"])[0]}
+
+
+def check_forms(browser, passed):
+    # Identical kinds of controls, but different owners and application behavior.
+    # The batch submitter is outside its form; sibling order cannot establish ownership.
+    browser.evaluate("""document.body.innerHTML=`
+      <form id=batch><label>Aisle<input id=aisle></label></form>
+      <form id=live><label>Shade<input id=shade></label><button>Keep preference</button></form>
+      <button form=batch>Refresh choices</button>
+      <output id=receipt>All aisles</output><output id=matches>All shades</output>`;
+      {
+        const byId=id=>document.getElementById(id);
+        window.saved=0;
+        byId('batch').onsubmit=e=>{e.preventDefault(); byId('receipt').textContent='Aisle: '+byId('aisle').value};
+        byId('shade').oninput=e=>byId('matches').textContent='Showing '+e.target.value;
+        byId('live').onsubmit=e=>{e.preventDefault(); window.saved++};
+      }""")
+
+    def target(page, kind, name):
+        return next(a for a in page["actions"] if a["kind"] == kind and a["label"].split(" · ")[0] == name)
+
+    first = browser.observe(screenshot=False)
+    browser.act(target(first, "fill", "Aisle"), first, text="North")
+    edited = browser.observe(screenshot=False)
+    refresh = target(edited, "click", "Refresh choices")
+    other = target(edited, "click", "Keep preference")
+    assert "Aisle" in refresh["label"] and "no submit observed since edit" in refresh["label"]
+    assert "Shade" in other["label"] and "Aisle" not in other["label"] and "edited" not in other["label"]
+    assert browser.evaluate("document.querySelector('#receipt').innerText") == "All aisles"
+    browser.act(refresh, edited)
+    submitted = browser.observe(screenshot=False)
+    assert "submit event observed" in target(submitted, "click", "Refresh choices")["label"]
+    assert browser.evaluate("document.querySelector('#receipt').innerText") == "Aisle: North"
+    # Rebinding the same button to a different owner must invalidate an otherwise identical target.
+    browser.evaluate("document.querySelector('button[form]').setAttribute('form','live')")
+    assert not browser.fresh(submitted, target(submitted, "click", "Refresh choices"))
+    passed.append("external submitter identifies its edited form, records submission, and rejects changed ownership")
+
+    live = browser.observe(screenshot=False)
+    browser.act(target(live, "fill", "Shade"), live, text="Violet")
+    applied = browser.observe(screenshot=False)
+    assert "Showing Violet" in applied["text"]
+    assert "no submit observed since edit" in target(applied, "click", "Keep preference")["label"]
+    assert browser.evaluate("window.saved") == 0
+    passed.append("live results expose an applied edit without requiring or inventing a submit")
+
+
+def check_dense(browser, passed):
+    # Similar labels and whole-word numeric decoys. The desired node survives each move.
+    browser.evaluate("""document.body.innerHTML=`<style>
+      #grid{display:grid;grid-template-columns:repeat(20,44px)}
+      #grid button{width:44px;height:20px;margin:0}</style><div id=grid></div>`;
+      window.reviewed=[];
+      const grid=document.querySelector('#grid');
+      for (let i=0;i<300;i++) {
+        const b=document.createElement('button');
+        b.dataset.order=i===299 ? '1024' : String(10240+i);
+        b.ariaLabel='Review order #'+b.dataset.order+(i===299 ? '' : ' · '+'長'.repeat(300));
+        b.textContent=String(i); grid.append(b);
+      }
+      grid.onclick=e=>window.reviewed.push(e.target.dataset.order)""")
+    goal = browser.observation_goal = "Review order #1024."
+    ids = set()
+    for position in (0, 150, 299):
+        browser.evaluate("(() => {const grid=document.querySelector('#grid'), "
+                         "target=grid.querySelector('[data-order=\"1024\"]'); target.remove(); "
+                         f"grid.insertBefore(target,grid.children[{position}] || null);}})()")
+        observed = browser.observe(screenshot=False)
+        assert observed["omitted_actions"] == 50
+        body, offered = build_request(observed, goal, [], *model.action_space(observed["actions"]),
+                                      max_bytes=65536)
+        index, = [e["index"] for e in body["state"]["elements"] if e["label"] == "Review order #1024"]
+        ids.add(index)
+        assert request_bytes(body) <= 65536 and body["state"]["context"]["offered_count"] < 250
+        assert index in body["questions"]["click_target"]["criteria"]
+        assert "DONE" not in body["questions"]["operation"]["criteria"]
+        browser.act(offered["CLICK"][index], observed)
+    assert len(ids) == 1 and browser.evaluate("window.reviewed") == ["1024"] * 3
+    passed.append("dense goal target at start/middle/end survives both caps with one observed ID, no decoy input")
 
 
 def main():
@@ -129,6 +208,8 @@ def main():
         assert boundary["omitted_actions"] == 2
         assert not any(a.get("label", "").endswith("Boundary") for a in boundary["actions"])
         passed.append("snapshot action cap never splits an element's fill/click group")
+        check_forms(browser, passed)
+        check_dense(browser, passed)
     finally:
         browser.close()
     result = {"passed": passed, "checks": len(passed), "model_calls": 0, "text_calls": 0}

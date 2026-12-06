@@ -10,29 +10,31 @@
   "contract_passed": 30,
   "contract_total": 30,
   "source_sha256": {
-    "scripts/jev_ultrafast/agent.py": "836752edaa462eb95d8642d1b2444547881802f93e302e5455267a2d3828e218",
-    "scripts/jev_ultrafast/browser.py": "4385bca87c81ae14898419452d35ec2abb8fdc91926f38d1c7d37270654cc924",
-    "scripts/jev_ultrafast/snapshot.js": "ce265c3c3c8c3c95f204bc30da6f2a6c6e40d4c2dfa29a39d1e658d253510808",
-    "scripts/jev_ultrafast/contexts.py": "6901cddb99aeff102d2e893288abb9cf396f3f94eaf2e7e2f1ac7ac988da90c3",
-    "scripts/jev_ultrafast/frame_transport.py": "2093dd3eca237b7c7d0aa72f4c3a81976568637cdf9b010fa9eef72c0f063b1f",
+    "scripts/jev_ultrafast/agent.py": "ef33ad8b3c7642330a5e72521cb459745388de5c4b4da52a2d0e84a62fe95a62",
+    "scripts/jev_ultrafast/browser.py": "ecdb5ae27946ec20a7cfee15c2ec4f82966a84901f3d33ea0c2add3cae9bb934",
+    "scripts/jev_ultrafast/snapshot.js": "0931d597445ed2fd8c9a9e0ead9bd05b840de8c82cabda77775112170d2d06d8",
+    "scripts/jev_ultrafast/contexts.py": "54412d641a9f938021dbf88a39e6d9c9dc964dfddd295321087832242bbd5a90",
+    "scripts/jev_ultrafast/frame_transport.py": "b36bc0a134058ec9959812e01703c68e9cff5ecb1bad80dd7d5c52901d6de96e",
+    "scripts/jev_ultrafast/drission_transport.py": "dad2b5dced922857e18acf359c36c6a80bba639c902c01bb9f5611c8c39fac0c",
     "scripts/jev_ultrafast/tabs.py": "0504411331f22ef7a873674cac5d11609636dd045cd29e619e3ad618c11faa93",
     "scripts/jev_ultrafast/uploads.py": "ee41af9d6cc8aa01d213c85cd11fdc905570c0fa2f7ff3ce0d82f035dc3c6f11",
     "scripts/jev_ultrafast/pointer.py": "17d391f38bc66faafee90a381df40ac75261fcd04707d441132d725fc3cd5756",
-    "scripts/jev_ultrafast/model.py": "b941991f0e6c933d3554328d07f032974369be35aad8af27dc674ab2fcf4b34b",
-    "scripts/jev_ultrafast/context.py": "5c6d325a511275e522ce1a8715301d18b2a6321f6995982398a7fd4d5962918a",
-    "scripts/jev_ultrafast/questions.py": "9d0d5700bd2e42c626ab4dc38c4a1a42eab9af519cc1fa0db20a67431042df3a",
-    "scripts/jev_ultrafast/skill.py": "fc4ec3bb76ec2161842d325749d57089a789f1a42b97a6e091f231c2a6195e7a",
-    "scripts/jev_ultrafast/drission.py": "89f780b78abfc8a37680133bdd133d89bd19f6aa877254c2702b89ca43d728a2",
-    "tools/challenge_capabilities.py": "9c5f543209ff62bf2155109518a90fdd7308448d52d678809eaaf44529868b5b"
+    "scripts/jev_ultrafast/model.py": "8fdcb2622402a65ede2c5e045ce5a40ecaffff77c9d615889a12b618c2296244",
+    "scripts/jev_ultrafast/context.py": "3c93af04334571c0f4d985a6faeb6b2114c389a2e25fed9554fc46fb05e984cc",
+    "scripts/jev_ultrafast/questions.py": "e52fd67664a62867b5fd825f78e256d8ad3cdcc255c37e5b7b0fc094eb968956",
+    "scripts/jev_ultrafast/skill.py": "6ce749179135b23d7f2e06f3e56e7db9d7577b010e76515f15f33f6dc04fc9a6",
+    "scripts/jev_ultrafast/drission.py": "7d48cadabfe7f57886dec3de5b44cfc86efd3c72621365e01ad535357de33b16",
+    "tools/challenge_capabilities.py": "1884bd534764d95c5a2a7b5886239f655f0f88ba91d485d6665bc45bfa6262d9"
   },
   "source_changed_during_run": false,
   "browser_connections_opened": 0,
   "call_counting": "actual model/text HTTP POST attempts, including retries and failures",
   "action_counting": "returned Browser.act and TabManager.switch calls; not outcome proof",
   "timing_scope": "browser setup through independent verification; cleanup excluded",
+  "phase_timing_scope": "inclusive per-case totals; nested phases overlap; POST excludes retry sleeps",
   "text_prefetch_enabled": false,
-  "action_attempts": 57,
-  "action_count": 45,
+  "action_attempts": 55,
+  "action_count": 43,
   "action_errors": 12,
   "model_calls": 0,
   "text_calls": 0,
@@ -42,12 +44,12 @@
       "passed": 3,
       "total": 3,
       "elapsed_ms": {
-        "min": 756,
-        "median": 759,
-        "max": 776
+        "min": 728,
+        "median": 739,
+        "max": 749
       },
-      "action_attempts": 12,
-      "action_count": 12,
+      "action_attempts": 10,
+      "action_count": 10,
       "action_errors": 0,
       "model_calls": 0,
       "text_calls": 0
@@ -57,9 +59,9 @@
       "passed": 3,
       "total": 3,
       "elapsed_ms": {
-        "min": 198,
-        "median": 211,
-        "max": 220
+        "min": 172,
+        "median": 189,
+        "max": 193
       },
       "action_attempts": 6,
       "action_count": 6,
@@ -72,9 +74,9 @@
       "passed": 3,
       "total": 3,
       "elapsed_ms": {
-        "min": 216,
-        "median": 225,
-        "max": 239
+        "min": 213,
+        "median": 221,
+        "max": 224
       },
       "action_attempts": 3,
       "action_count": 3,
@@ -87,9 +89,9 @@
       "passed": 3,
       "total": 3,
       "elapsed_ms": {
-        "min": 202,
-        "median": 208,
-        "max": 222
+        "min": 200,
+        "median": 209,
+        "max": 226
       },
       "action_attempts": 3,
       "action_count": 3,
@@ -102,9 +104,9 @@
       "passed": 3,
       "total": 3,
       "elapsed_ms": {
-        "min": 131,
+        "min": 133,
         "median": 133,
-        "max": 138
+        "max": 140
       },
       "action_attempts": 3,
       "action_count": 3,
@@ -117,9 +119,9 @@
       "passed": 3,
       "total": 3,
       "elapsed_ms": {
-        "min": 137,
-        "median": 141,
-        "max": 143
+        "min": 129,
+        "median": 153,
+        "max": 189
       },
       "action_attempts": 12,
       "action_count": 0,
@@ -132,9 +134,9 @@
       "passed": 3,
       "total": 3,
       "elapsed_ms": {
-        "min": 424,
-        "median": 433,
-        "max": 442
+        "min": 384,
+        "median": 430,
+        "max": 451
       },
       "action_attempts": 3,
       "action_count": 3,
@@ -147,9 +149,9 @@
       "passed": 3,
       "total": 3,
       "elapsed_ms": {
-        "min": 141,
-        "median": 154,
-        "max": 156
+        "min": 116,
+        "median": 148,
+        "max": 172
       },
       "action_attempts": 3,
       "action_count": 3,
@@ -162,9 +164,9 @@
       "passed": 3,
       "total": 3,
       "elapsed_ms": {
-        "min": 137,
-        "median": 140,
-        "max": 141
+        "min": 143,
+        "median": 145,
+        "max": 170
       },
       "action_attempts": 3,
       "action_count": 3,
@@ -177,9 +179,9 @@
       "passed": 3,
       "total": 3,
       "elapsed_ms": {
-        "min": 183,
-        "median": 189,
-        "max": 193
+        "min": 174,
+        "median": 228,
+        "max": 232
       },
       "action_attempts": 9,
       "action_count": 9,
@@ -201,15 +203,19 @@
         "nested_scroll_top": 351,
         "document_scroll_top": 0
       },
-      "setup_ms": 107,
-      "verification_ms": 3,
-      "elapsed_ms": 759,
-      "action_attempts": 4,
-      "action_count": 4,
+      "setup_ms": 508,
+      "verification_ms": 1,
+      "elapsed_ms": 728,
+      "action_attempts": 2,
+      "action_count": 2,
       "action_errors": 0,
       "actions_by_kind": {
-        "scroll": 3,
+        "scroll": 1,
         "click": 1
+      },
+      "phase_ms": {
+        "observe": 57.01,
+        "act": 22.42
       },
       "browser_connections_opened": 0
     },
@@ -224,15 +230,19 @@
         "value": "Ada Lovelace",
         "saved_name": "Ada Lovelace"
       },
-      "setup_ms": 130,
+      "setup_ms": 94,
       "verification_ms": 1,
-      "elapsed_ms": 211,
+      "elapsed_ms": 172,
       "action_attempts": 2,
       "action_count": 2,
       "action_errors": 0,
       "actions_by_kind": {
         "fill": 1,
         "click": 1
+      },
+      "phase_ms": {
+        "observe": 50.48,
+        "act": 25.82
       },
       "browser_connections_opened": 0
     },
@@ -247,14 +257,18 @@
         "result": "frame",
         "nested": true
       },
-      "setup_ms": 135,
-      "verification_ms": 1,
-      "elapsed_ms": 216,
+      "setup_ms": 126,
+      "verification_ms": 2,
+      "elapsed_ms": 213,
       "action_attempts": 1,
       "action_count": 1,
       "action_errors": 0,
       "actions_by_kind": {
         "click": 1
+      },
+      "phase_ms": {
+        "observe": 38.32,
+        "act": 45.83
       },
       "browser_connections_opened": 0
     },
@@ -267,19 +281,23 @@
       "text_calls": 0,
       "proof": {
         "result": "frame",
-        "message_origin": "http://localhost:38805",
-        "expected_origin": "http://localhost:38805",
-        "root_origin": "http://127.0.0.1:38805",
+        "message_origin": "http://localhost:36027",
+        "expected_origin": "http://localhost:36027",
+        "root_origin": "http://127.0.0.1:36027",
         "cross_origin_blocked": true
       },
-      "setup_ms": 143,
+      "setup_ms": 154,
       "verification_ms": 5,
-      "elapsed_ms": 208,
+      "elapsed_ms": 226,
       "action_attempts": 1,
       "action_count": 1,
       "action_errors": 0,
       "actions_by_kind": {
         "click": 1
+      },
+      "phase_ms": {
+        "observe": 42.42,
+        "act": 24.65
       },
       "browser_connections_opened": 0
     },
@@ -300,14 +318,18 @@
         "acknowledgement": "challenge.txt",
         "change_events": 1
       },
-      "setup_ms": 113,
+      "setup_ms": 123,
       "verification_ms": 1,
-      "elapsed_ms": 138,
+      "elapsed_ms": 140,
       "action_attempts": 1,
       "action_count": 1,
       "action_errors": 0,
       "actions_by_kind": {
         "upload": 1
+      },
+      "phase_ms": {
+        "observe": 9.6,
+        "act": 6.75
       },
       "browser_connections_opened": 0
     },
@@ -329,13 +351,17 @@
           "/not-authorized.txt"
         ]
       },
-      "setup_ms": 117,
-      "verification_ms": 5,
-      "elapsed_ms": 141,
+      "setup_ms": 130,
+      "verification_ms": 1,
+      "elapsed_ms": 153,
       "action_attempts": 4,
       "action_count": 0,
       "action_errors": 4,
       "actions_by_kind": {},
+      "phase_ms": {
+        "observe": 9.64,
+        "act": 8.29
+      },
       "browser_connections_opened": 0
     },
     {
@@ -351,14 +377,18 @@
         "trusted_drop": true,
         "drop_events": 1
       },
-      "setup_ms": 114,
+      "setup_ms": 135,
       "verification_ms": 1,
-      "elapsed_ms": 424,
+      "elapsed_ms": 451,
       "action_attempts": 1,
       "action_count": 1,
       "action_errors": 0,
       "actions_by_kind": {
         "drag": 1
+      },
+      "phase_ms": {
+        "observe": 22.28,
+        "act": 292.78
       },
       "browser_connections_opened": 0
     },
@@ -372,14 +402,18 @@
       "proof": {
         "result": "canvas"
       },
-      "setup_ms": 120,
+      "setup_ms": 150,
       "verification_ms": 1,
-      "elapsed_ms": 141,
+      "elapsed_ms": 172,
       "action_attempts": 1,
       "action_count": 1,
       "action_errors": 0,
       "actions_by_kind": {
         "click": 1
+      },
+      "phase_ms": {
+        "observe": 12.69,
+        "act": 7.87
       },
       "browser_connections_opened": 0
     },
@@ -396,14 +430,18 @@
         "trusted": true,
         "clicks": 1
       },
-      "setup_ms": 117,
+      "setup_ms": 121,
       "verification_ms": 1,
-      "elapsed_ms": 137,
+      "elapsed_ms": 145,
       "action_attempts": 1,
       "action_count": 1,
       "action_errors": 0,
       "actions_by_kind": {
         "canvas_click": 1
+      },
+      "phase_ms": {
+        "observe": 12.15,
+        "act": 10.33
       },
       "browser_connections_opened": 0
     },
@@ -419,15 +457,20 @@
         "has_opener": true,
         "confirmation": "confirmed"
       },
-      "setup_ms": 115,
-      "verification_ms": 5,
-      "elapsed_ms": 183,
+      "setup_ms": 134,
+      "verification_ms": 1,
+      "elapsed_ms": 228,
       "action_attempts": 3,
       "action_count": 3,
       "action_errors": 0,
       "actions_by_kind": {
         "click": 2,
         "switch_tab": 1
+      },
+      "phase_ms": {
+        "observe": 25.95,
+        "act": 40.16,
+        "switch": 22.11
       },
       "browser_connections_opened": 0
     },
@@ -443,15 +486,19 @@
         "nested_scroll_top": 351,
         "document_scroll_top": 0
       },
-      "setup_ms": 121,
-      "verification_ms": 3,
-      "elapsed_ms": 776,
+      "setup_ms": 159,
+      "verification_ms": 1,
+      "elapsed_ms": 739,
       "action_attempts": 4,
       "action_count": 4,
       "action_errors": 0,
       "actions_by_kind": {
         "scroll": 3,
         "click": 1
+      },
+      "phase_ms": {
+        "observe": 136.85,
+        "act": 40.19
       },
       "browser_connections_opened": 0
     },
@@ -466,15 +513,19 @@
         "value": "Ada Lovelace",
         "saved_name": "Ada Lovelace"
       },
-      "setup_ms": 122,
+      "setup_ms": 114,
       "verification_ms": 1,
-      "elapsed_ms": 198,
+      "elapsed_ms": 193,
       "action_attempts": 2,
       "action_count": 2,
       "action_errors": 0,
       "actions_by_kind": {
         "fill": 1,
         "click": 1
+      },
+      "phase_ms": {
+        "observe": 48.02,
+        "act": 30.46
       },
       "browser_connections_opened": 0
     },
@@ -489,14 +540,18 @@
         "result": "frame",
         "nested": true
       },
-      "setup_ms": 151,
-      "verification_ms": 2,
-      "elapsed_ms": 239,
+      "setup_ms": 136,
+      "verification_ms": 1,
+      "elapsed_ms": 221,
       "action_attempts": 1,
       "action_count": 1,
       "action_errors": 0,
       "actions_by_kind": {
         "click": 1
+      },
+      "phase_ms": {
+        "observe": 42.72,
+        "act": 41.03
       },
       "browser_connections_opened": 0
     },
@@ -509,19 +564,23 @@
       "text_calls": 0,
       "proof": {
         "result": "frame",
-        "message_origin": "http://localhost:38805",
-        "expected_origin": "http://localhost:38805",
-        "root_origin": "http://127.0.0.1:38805",
+        "message_origin": "http://localhost:36027",
+        "expected_origin": "http://localhost:36027",
+        "root_origin": "http://127.0.0.1:36027",
         "cross_origin_blocked": true
       },
       "setup_ms": 141,
       "verification_ms": 2,
-      "elapsed_ms": 222,
+      "elapsed_ms": 200,
       "action_attempts": 1,
       "action_count": 1,
       "action_errors": 0,
       "actions_by_kind": {
         "click": 1
+      },
+      "phase_ms": {
+        "observe": 35.29,
+        "act": 22.26
       },
       "browser_connections_opened": 0
     },
@@ -542,7 +601,7 @@
         "acknowledgement": "challenge.txt",
         "change_events": 1
       },
-      "setup_ms": 116,
+      "setup_ms": 114,
       "verification_ms": 1,
       "elapsed_ms": 133,
       "action_attempts": 1,
@@ -551,6 +610,10 @@
       "actions_by_kind": {
         "upload": 1
       },
+      "phase_ms": {
+        "observe": 11.01,
+        "act": 6.16
+      },
       "browser_connections_opened": 0
     },
     {
@@ -571,13 +634,17 @@
           "/not-authorized.txt"
         ]
       },
-      "setup_ms": 115,
-      "verification_ms": 2,
-      "elapsed_ms": 143,
+      "setup_ms": 148,
+      "verification_ms": 1,
+      "elapsed_ms": 189,
       "action_attempts": 4,
       "action_count": 0,
       "action_errors": 4,
       "actions_by_kind": {},
+      "phase_ms": {
+        "observe": 14.47,
+        "act": 17.38
+      },
       "browser_connections_opened": 0
     },
     {
@@ -593,14 +660,18 @@
         "trusted_drop": true,
         "drop_events": 1
       },
-      "setup_ms": 135,
-      "verification_ms": 3,
-      "elapsed_ms": 442,
+      "setup_ms": 140,
+      "verification_ms": 1,
+      "elapsed_ms": 430,
       "action_attempts": 1,
       "action_count": 1,
       "action_errors": 0,
       "actions_by_kind": {
         "drag": 1
+      },
+      "phase_ms": {
+        "observe": 19.25,
+        "act": 269.52
       },
       "browser_connections_opened": 0
     },
@@ -614,14 +685,18 @@
       "proof": {
         "result": "canvas"
       },
-      "setup_ms": 136,
-      "verification_ms": 1,
-      "elapsed_ms": 156,
+      "setup_ms": 116,
+      "verification_ms": 8,
+      "elapsed_ms": 148,
       "action_attempts": 1,
       "action_count": 1,
       "action_errors": 0,
       "actions_by_kind": {
         "click": 1
+      },
+      "phase_ms": {
+        "observe": 17.19,
+        "act": 7.05
       },
       "browser_connections_opened": 0
     },
@@ -638,14 +713,18 @@
         "trusted": true,
         "clicks": 1
       },
-      "setup_ms": 122,
+      "setup_ms": 147,
       "verification_ms": 1,
-      "elapsed_ms": 141,
+      "elapsed_ms": 170,
       "action_attempts": 1,
       "action_count": 1,
       "action_errors": 0,
       "actions_by_kind": {
         "canvas_click": 1
+      },
+      "phase_ms": {
+        "observe": 14.1,
+        "act": 7.63
       },
       "browser_connections_opened": 0
     },
@@ -661,15 +740,20 @@
         "has_opener": true,
         "confirmation": "confirmed"
       },
-      "setup_ms": 118,
+      "setup_ms": 149,
       "verification_ms": 1,
-      "elapsed_ms": 189,
+      "elapsed_ms": 232,
       "action_attempts": 3,
       "action_count": 3,
       "action_errors": 0,
       "actions_by_kind": {
         "click": 2,
         "switch_tab": 1
+      },
+      "phase_ms": {
+        "observe": 20.92,
+        "act": 30.36,
+        "switch": 20.66
       },
       "browser_connections_opened": 0
     },
@@ -685,15 +769,19 @@
         "nested_scroll_top": 351,
         "document_scroll_top": 0
       },
-      "setup_ms": 123,
+      "setup_ms": 149,
       "verification_ms": 3,
-      "elapsed_ms": 756,
+      "elapsed_ms": 749,
       "action_attempts": 4,
       "action_count": 4,
       "action_errors": 0,
       "actions_by_kind": {
         "scroll": 3,
         "click": 1
+      },
+      "phase_ms": {
+        "observe": 143.5,
+        "act": 51.16
       },
       "browser_connections_opened": 0
     },
@@ -708,15 +796,19 @@
         "value": "Ada Lovelace",
         "saved_name": "Ada Lovelace"
       },
-      "setup_ms": 140,
+      "setup_ms": 117,
       "verification_ms": 1,
-      "elapsed_ms": 220,
+      "elapsed_ms": 189,
       "action_attempts": 2,
       "action_count": 2,
       "action_errors": 0,
       "actions_by_kind": {
         "fill": 1,
         "click": 1
+      },
+      "phase_ms": {
+        "observe": 48.11,
+        "act": 22.89
       },
       "browser_connections_opened": 0
     },
@@ -731,14 +823,18 @@
         "result": "frame",
         "nested": true
       },
-      "setup_ms": 139,
+      "setup_ms": 143,
       "verification_ms": 1,
-      "elapsed_ms": 225,
+      "elapsed_ms": 224,
       "action_attempts": 1,
       "action_count": 1,
       "action_errors": 0,
       "actions_by_kind": {
         "click": 1
+      },
+      "phase_ms": {
+        "observe": 40.29,
+        "act": 39.67
       },
       "browser_connections_opened": 0
     },
@@ -751,19 +847,23 @@
       "text_calls": 0,
       "proof": {
         "result": "frame",
-        "message_origin": "http://localhost:38805",
-        "expected_origin": "http://localhost:38805",
-        "root_origin": "http://127.0.0.1:38805",
+        "message_origin": "http://localhost:36027",
+        "expected_origin": "http://localhost:36027",
+        "root_origin": "http://127.0.0.1:36027",
         "cross_origin_blocked": true
       },
-      "setup_ms": 136,
-      "verification_ms": 2,
-      "elapsed_ms": 202,
+      "setup_ms": 144,
+      "verification_ms": 1,
+      "elapsed_ms": 209,
       "action_attempts": 1,
       "action_count": 1,
       "action_errors": 0,
       "actions_by_kind": {
         "click": 1
+      },
+      "phase_ms": {
+        "observe": 42.4,
+        "act": 21.32
       },
       "browser_connections_opened": 0
     },
@@ -784,14 +884,18 @@
         "acknowledgement": "challenge.txt",
         "change_events": 1
       },
-      "setup_ms": 112,
+      "setup_ms": 115,
       "verification_ms": 1,
-      "elapsed_ms": 131,
+      "elapsed_ms": 133,
       "action_attempts": 1,
       "action_count": 1,
       "action_errors": 0,
       "actions_by_kind": {
         "upload": 1
+      },
+      "phase_ms": {
+        "observe": 11.55,
+        "act": 5.72
       },
       "browser_connections_opened": 0
     },
@@ -813,13 +917,17 @@
           "/not-authorized.txt"
         ]
       },
-      "setup_ms": 115,
+      "setup_ms": 108,
       "verification_ms": 1,
-      "elapsed_ms": 137,
+      "elapsed_ms": 129,
       "action_attempts": 4,
       "action_count": 0,
       "action_errors": 4,
       "actions_by_kind": {},
+      "phase_ms": {
+        "observe": 9.24,
+        "act": 7.57
+      },
       "browser_connections_opened": 0
     },
     {
@@ -835,14 +943,18 @@
         "trusted_drop": true,
         "drop_events": 1
       },
-      "setup_ms": 115,
-      "verification_ms": 3,
-      "elapsed_ms": 433,
+      "setup_ms": 107,
+      "verification_ms": 1,
+      "elapsed_ms": 384,
       "action_attempts": 1,
       "action_count": 1,
       "action_errors": 0,
       "actions_by_kind": {
         "drag": 1
+      },
+      "phase_ms": {
+        "observe": 9.65,
+        "act": 266.7
       },
       "browser_connections_opened": 0
     },
@@ -856,14 +968,18 @@
       "proof": {
         "result": "canvas"
       },
-      "setup_ms": 130,
+      "setup_ms": 93,
       "verification_ms": 1,
-      "elapsed_ms": 154,
+      "elapsed_ms": 116,
       "action_attempts": 1,
       "action_count": 1,
       "action_errors": 0,
       "actions_by_kind": {
         "click": 1
+      },
+      "phase_ms": {
+        "observe": 13.25,
+        "act": 8.28
       },
       "browser_connections_opened": 0
     },
@@ -880,14 +996,18 @@
         "trusted": true,
         "clicks": 1
       },
-      "setup_ms": 116,
-      "verification_ms": 5,
-      "elapsed_ms": 140,
+      "setup_ms": 122,
+      "verification_ms": 1,
+      "elapsed_ms": 143,
       "action_attempts": 1,
       "action_count": 1,
       "action_errors": 0,
       "actions_by_kind": {
         "canvas_click": 1
+      },
+      "phase_ms": {
+        "observe": 12.95,
+        "act": 7.31
       },
       "browser_connections_opened": 0
     },
@@ -903,15 +1023,20 @@
         "has_opener": true,
         "confirmation": "confirmed"
       },
-      "setup_ms": 120,
+      "setup_ms": 109,
       "verification_ms": 1,
-      "elapsed_ms": 193,
+      "elapsed_ms": 174,
       "action_attempts": 3,
       "action_count": 3,
       "action_errors": 0,
       "actions_by_kind": {
         "click": 2,
         "switch_tab": 1
+      },
+      "phase_ms": {
+        "observe": 14.66,
+        "act": 25.31,
+        "switch": 19.99
       },
       "browser_connections_opened": 0
     }

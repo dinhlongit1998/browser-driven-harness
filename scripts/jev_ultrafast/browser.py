@@ -11,6 +11,7 @@ import sys
 import time
 from pathlib import Path
 
+from .context import limit_snapshot
 from .contexts import FrameContexts, FrameGone
 from .pointer import perform_drag
 from .uploads import AuthorizedUploads
@@ -170,6 +171,7 @@ def capture(call, evaluate):
 
 class Browser:
     scope_selector = None
+    observation_goal = ""
 
     def __init__(self, url, *, allowed_files=()):
         from browser_harness.admin import ensure_daemon
@@ -270,7 +272,8 @@ class Browser:
         while True:
             try:
                 return self._frames(self._operate({"operation": "observe", "session": self.session,
-                                                   "screenshot": screenshot, "scope_selector": self.scope_selector}))
+                                                   "screenshot": screenshot, "scope_selector": self.scope_selector,
+                                                   "goal": self.observation_goal}))
             except StalePage:
                 if time.monotonic() > deadline:
                     raise
@@ -330,13 +333,13 @@ class Browser:
                     "; window.__jevAllowedUploadTypes = "+json.dumps(self.uploads.types)+ \
                     "; return "+READ_STATE+"; })()"
             self._frame_contexts = FrameContexts.for_browser(self, source)
-        entries = self._frame_contexts.observe_frames()
+        entries = self._frame_contexts.observe_frames(goal=self.observation_goal)
         # An OOPIF target can still be swapping renderers when the root reports complete.
         # Retry observation only; never replay input.
         deadline = time.monotonic() + 0.4
         while self._frame_contexts.omitted_frames and time.monotonic() < deadline:
             time.sleep(0.02)
-            entries = self._frame_contexts.observe_frames()
+            entries = self._frame_contexts.observe_frames(goal=self.observation_goal)
         info["omitted_frames"] = self._frame_contexts.omitted_frames
         self._frame_pages = {entry.ref.frame_id: entry for entry in entries}
         info["frames"] = {}
@@ -680,6 +683,7 @@ def browser_operation(request):
         if "scope_error" in info:
             raise ScopeError(f"scope_selector={scope!r} {info['scope_error']}.")
         info["scope_selector"] = scope
+    limit_snapshot(info, request.get("goal"))
     info["fingerprint"] = fingerprint(info)
     if scope is None and request.get("screenshot", True):
         info["screenshot"] = capture(call, evaluate)

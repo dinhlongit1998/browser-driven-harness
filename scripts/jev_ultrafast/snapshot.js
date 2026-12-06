@@ -76,7 +76,10 @@
   cache.hit = (e,random=0) => {
     const r=e.getBoundingClientRect();
     if (!r.width || !r.height) return null;
-    const pts=[[r.x+r.width/2,r.y+r.height/2]];
+    const cx=r.x+r.width/2, cy=r.y+r.height/2;
+    if (cx>=0 && cy>=0 && cx<innerWidth && cy<innerHeight && lands(e,hitAt(cx,cy)))
+      return {x:cx,y:cy};
+    const pts=[];
     for (const q of e.getClientRects()) pts.push([q.x+q.width/2,q.y+q.height/2]);
     for (const fx of [0.2,0.5,0.8]) for (const fy of [0.25,0.75]) pts.push([r.x+r.width*fx,r.y+r.height*fy]);
     for (let i=0;i<random;i++) pts.push([r.x+Math.random()*r.width,r.y+Math.random()*r.height]);
@@ -139,7 +142,7 @@
   };
   cache.pageKey=()=>[performance.timeOrigin,location.href,scrollX,scrollY,innerWidth,innerHeight,
     deepAll('input,textarea,select').filter(safe)
-      .map(e=>[identity(e),e.value,e.checked,e.selectedIndex,e.disabled,e.readOnly])];
+      .map(e=>[identity(e),e.value,e.checked,e.selectedIndex,e.disabled,e.readOnly,e.form ? identity(e.form) : null])];
   // A file input is usually hidden behind its label or drop zone. It is reachable only when it, a
   // label, or its parent is rendered; an input in a closed (display:none) dialog is not offered.
   const fileReachable=e=>visible(e) || [...(e.labels||[])].some(visible) ||
@@ -169,21 +172,70 @@
     }
     return parts.join('; ');
   };
-  cache.guard=e=>{
+  // Native .form also resolves controls associated by a form= attribute outside the subtree.
+  // Record events, never field values or a claim that the application accepted the edit.
+  const formEvents=cache.formEvents ||= new WeakMap(), watchedFields=cache.watchedFields ||= new WeakSet();
+  const recordFormEvent=cache.recordFormEvent ||= event=>{
+    const e=event.currentTarget;
+    if (e!==event.target) return;
+    const state=formEvents.get(event.type==='submit' ? e : e.form);
+    if (!state || e.type==='password' || e.type==='hidden') return;
+    state.version++;
+    state.last=event.type==='submit' ? 'submit event observed' : 'edited; no submit observed since edit';
+  };
+  const forms=new Map();
+  const isSubmit=e=>(e.tagName==='BUTTON' || e.tagName==='INPUT') && ['submit','image'].includes(e.type);
+  const isField=e=>['INPUT','TEXTAREA','SELECT'].includes(e.tagName) && !e.readOnly &&
+    !['button','reset','submit','image','file'].includes(e.type);
+  const observeFormControl=e=>{
+    const form=e.form;
+    if (!form || (!isSubmit(e) && !isField(e))) return;
+    if (!formEvents.has(form)) {
+      formEvents.set(form,{version:0,last:''});
+      EventTarget.prototype.addEventListener.call(form,'submit',recordFormEvent,true);
+    }
+    let group=forms.get(form);
+    if (!group) forms.set(form,group={fields:[],submit:false});
+    if (isSubmit(e)) group.submit=true;
+    else {
+      if (group.fields.length<3) group.fields.push(e);
+      if (!watchedFields.has(e)) {
+        e.addEventListener('input',recordFormEvent,true);
+        watchedFields.add(e);
+      }
+    }
+  };
+  const formHint=e=>{
+    const form=e.form, group=form && forms.get(form);
+    if (!group?.submit || (!isSubmit(e) && !isField(e))) return '';
+    const owner='form '+identity(form);
+    const fields=isSubmit(e) ? group.fields.map(f=>shortHint(name(f)||role(f),40)).join(', ') : '';
+    const last=formEvents.get(form).last;
+    return (isSubmit(e) ? 'submit '+owner+(fields ? ' ('+fields+')' : '') : owner)+(last ? '; '+last : '');
+  };
+  cache.guard=(e,scopeTexts)=>{
     if (!e?.isConnected || cache.blocked(e) ||
         !(visible(e) || cache.proxy(e) || (e.type==='file' && safe(e) && fileReachable(e)))) return null;
     const scope=e.closest('form,dialog,[role="dialog"],article,li,tr,[role="row"]') || e.parentElement;
+    // Many sibling controls share the same rendered context. Reuse it only within this
+    // synchronous observation; pre-input guard calls must always read the live value.
+    let scopeText=scopeTexts?.get(scope);
+    if (scopeText===undefined) {
+      scopeText=(scope instanceof HTMLElement ? innerText.call(scope) : '').slice(0,6000);
+      scopeTexts?.set(scope,scopeText);
+    }
     return [identity(e),role(e),name(e),e.value??null,e.checked??null,e.selectedIndex??null,
       e.readOnly??null,e.matches(':disabled'),e.getAttribute('aria-disabled'),
       e.getAttribute('aria-expanded'),e.getAttribute('aria-checked'),e.getAttribute('aria-selected'),
       e.getAttribute('aria-pressed'),e.getAttribute('href'),
-      (scope instanceof HTMLElement ? innerText.call(scope) : '').slice(0,6000),
+      scopeText,
       // Option meaning must not depend on the truncated scope text above.
       e.tagName==='SELECT' ? [...e.options].map(o=>[o.value,o.label,o.disabled||!!o.closest('optgroup[disabled]')]) : null,
       e.type==='file' ? [e.accept,e.multiple,[...e.files].map(f=>[f.name,f.size,f.lastModified])] : null,
       e.tagName==='CANVAS' ? [e.width,e.height] : null,
       e.getAttribute('draggable'),e.getAttribute('aria-dropeffect'),e.getAttribute('data-dropzone'),
-      hinted.has(e) ? controlHint(e) : null];
+      hinted.has(e) ? controlHint(e) : null,
+      e.form ? [identity(e.form),e.type,formEvents.get(e.form)?.version,formHint(e)] : null];
   };
   const actions=[];
   const candidates=[], labelCounts=new Map();
@@ -204,7 +256,10 @@
     // Occlusion is geometry: dropped from the offer after the marker, which compares meaning only.
     if (e.type!=='file' && !cache.point(e)) base.covered=true;
     candidates.push({e,base,key,named});
-    if (!base.covered) labelCounts.set(key,(labelCounts.get(key)||0)+1);
+    if (!base.covered) {
+      observeFormControl(e);
+      labelCounts.set(key,(labelCounts.get(key)||0)+1);
+    }
   }
   for (const {e,base,key,named} of candidates) {
     if (!base.covered && (!named || labelCounts.get(key)>1)) {
@@ -214,6 +269,8 @@
         base.label+=' · '+hint;
       }
     }
+    const form=formHint(e);
+    if (form) base.label+=' · '+form;
     for (const key of ['checked','selected','expanded','pressed']) {
       const value=e.getAttribute('aria-'+key);
       if (value!==null) base[key]=value;
@@ -317,10 +374,19 @@
   const sources=deepAll('[draggable="true"]').filter(e=>!cache.blocked(e) && visible(e) && cache.point(e));
   const destinations=deepAll('[ondrop],[aria-dropeffect],[data-dropzone]')
     .filter(e=>!cache.blocked(e) && visible(e) && cache.point(e));
-  for (const source of sources) for (const destination of destinations) {
-    if (source===destination || actions.length>=250) continue;
-    actions.push({node:identity(source),target_node:identity(destination),kind:'drag',
-      role:'draggable',label:'Drag '+(name(source)||'item')+' → '+(name(destination)||'drop area')});
+  let omitted_actions=0, dragSlots=250;
+  if (sources.length && destinations.length) {
+    const drops=new Set(destinations);
+    for (const source of sources) {
+      // Bound the Cartesian product without letting unrelated buttons exhaust its slots or
+      // silently exposing half the destinations for a source. Unseen pairs preclude DONE.
+      const count=destinations.length-Number(drops.has(source));
+      if (count>dragSlots) { omitted_actions+=count; continue; }
+      dragSlots-=count;
+      for (const destination of destinations) if (source!==destination)
+        actions.push({node:identity(source),target_node:identity(destination),kind:'drag',
+          role:'draggable',label:'Drag '+(name(source)||'item')+' → '+(name(destination)||'drop area')});
+    }
   }
   // Bounded positional fallback. These are canvas regions, NOT recognized visual objects.
   const regionNames=['top-left','top-centre','top-right','middle-left','centre','middle-right',
@@ -357,27 +423,33 @@
     const h=hitAt(x,y);
     return !!h && cache.contains(e,h);
   };
-  const page_key=cache.pageKey(), guards={};
-  for (const a of actions) if (!(a.node in guards)) guards[a.node]=cache.guard(cache.nodes.get(a.node));
+  const page_key=cache.pageKey(), guards={}, scopeTexts=new Map();
+  for (const a of actions) if (!(a.node in guards)) guards[a.node]=cache.guard(cache.nodes.get(a.node),scopeTexts);
   for (const a of actions) if (a.target_node && !(a.target_node in guards))
-    guards[a.target_node]=cache.guard(cache.nodes.get(a.target_node));
-  for (const r of visual_regions) if (!(r.node in guards)) guards[r.node]=cache.guard(cache.nodes.get(r.node));
+    guards[a.target_node]=cache.guard(cache.nodes.get(a.target_node),scopeTexts);
+  for (const r of visual_regions) if (!(r.node in guards)) guards[r.node]=cache.guard(cache.nodes.get(r.node),scopeTexts);
   // Compare meaning and identity. Geometry is always resolved and hit-tested just before input.
   const semantics=actions.map(({rect,covered,...action})=>action);
   const marker=[performance.timeOrigin,location.href,scrollX,scrollY,innerWidth,innerHeight,
     document.title,text,semantics,page_key[6],scrollables.map(({node,top,height,view})=>[node,top,height,view]),
     visual_regions.map(({node,kind})=>[node,kind]),scope ? identity(scope) : null];
-  actions.splice(0,actions.length,...actions.filter(a=>!a.covered));
-  let cutoff=Math.min(250,actions.length);
-  // Never expose half of a native dropdown or only one operation for a split field group.
-  while (cutoff>0 && cutoff<actions.length && actions[cutoff-1].node===actions[cutoff].node) cutoff--;
-  const omitted_actions=actions.length-cutoff;
-  actions.splice(cutoff);
-  actions.forEach(a=>a.id='e'+a.node+'_'+a.kind+
-    (a.option_index ? '_'+a.option_index : a.target_node ? '_'+a.target_node :
-      a.file_index!==undefined ? '_'+a.file_index : a.region!==undefined ? '_'+a.region : ''));
-  // Fields the model could choose. A fill may follow focus only into a field outside this set (browser.py).
-  cache.offered=new Set(actions.map(a=>a.node));
+  // Above the action cap, the host ranks whole observed nodes without exposing the caller's
+  // goal to page JS. Reference the already-transmitted semantic rows instead of repeating them.
+  const dense_rows=actions.length>250 ? [] : null;
+  let kept=0;
+  cache.offered=new Set();
+  for (let i=0;i<actions.length;i++) {
+    const a=actions[i];
+    if (a.covered) continue;
+    const id='e'+a.node+'_'+a.kind+
+      (a.option_index ? '_'+a.option_index : a.target_node ? '_'+a.target_node :
+        a.file_index!==undefined ? '_'+a.file_index : a.region!==undefined ? '_'+a.region : '');
+    // Never follow redirected focus into an existing field just because the budget omitted it.
+    cache.offered.add(a.node);
+    if (dense_rows) dense_rows.push([i,id,a.rect]);
+    else { a.id=id; actions[kept++]=a; }
+  }
+  actions.length=kept;
   if (!scope && scrollY+innerHeight<height-2) actions.push({id:'scroll_down',kind:'scroll',label:'Scroll down',delta:560});
   if (!scope && scrollY>0) actions.push({id:'scroll_up',kind:'scroll',label:'Scroll up',delta:-560});
   for (const s of scrollables) {
@@ -390,6 +462,7 @@
   // Document age lets the executor wait out post-load script churn only where it happens.
   return {url:location.href,title:document.title,w:innerWidth,h:innerHeight,text,age:Math.round(performance.now()),
     scroll:{y:scrollY,height,containers:scrollables.map(({node,label,top,height,view})=>({node,label,top,height,view}))},
-    actions,marker,page_key,guards,omitted_actions,text_truncated:length>6000,visual_regions,
+    actions,marker,page_key,guards,omitted_actions,...(dense_rows ? {dense_rows} : {}),
+    text_truncated:length>6000,visual_regions,
     has_frames:!scope && deepAll('iframe,frame').length>0};
 })

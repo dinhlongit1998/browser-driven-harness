@@ -338,7 +338,8 @@ buttons. Direct mode exercises the actual snapshot and guarded action; Jev mode 
 Both modes check which order or panel the page actually opened.
 Compare a dense page with and without scoping using `--tasks dense_page,dense_page_scoped --mode jev`.
 The benchmark checks the reviewed order in the page and reports first-decision JSON bytes, whether the
-target was offered, and model calls. Decision bytes exclude image assets. The unscoped case can fail
-because the target is past the snapshot cutoff; the runner exits nonzero for any unsuccessful case.
+target was offered, and model calls. Decision bytes exclude image assets. Over budget, the host prioritizes
+observed control groups by how well their labels match the goal; a verified scope can still reduce the request.
+The runner exits nonzero for an unsuccessful case, including `BLOCKED` even when the page changed.
 Use `--mode direct --tasks snapshot_diff --reps 10` to compare full and differential JSON output after
 the same toolbar change. Timings include the manual snapshot call and JSON serialization, not the click.

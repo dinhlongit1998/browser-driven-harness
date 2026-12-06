@@ -2,7 +2,9 @@
 
 import json
 import os
+import re
 import uuid
+from collections import Counter
 
 from .questions import NEXT_ACTION, TARGET, TARGET_VISUAL
 
@@ -60,6 +62,55 @@ def add_screenshot(body, screenshot, goal, regions):
         }
 
 
+_WORDS = re.compile(r"[^\W_]+")
+
+
+def _prioritize(groups, goal, labels):
+    """Stable retrieval, not action selection. Match whole words, favoring rare goal terms;
+    exact label phrases break ties. Site names, operations and model indices are not keywords."""
+    words = _WORDS.findall(goal.casefold())
+    terms, phrase = set(words), " " + " ".join(words) + " "
+    frequency = Counter()
+    records = []
+    for group in groups:
+        matches, exact = set(), 0
+        for label in labels(group):
+            tokens = _WORDS.findall(label.casefold())
+            matches.update(terms.intersection(tokens))
+            if tokens and " " + " ".join(tokens) + " " in phrase:
+                exact = max(exact, len(tokens))
+        frequency.update(matches)
+        records.append((group, matches, exact))
+    records.sort(key=lambda r: (sum(1 / frequency[t] for t in sorted(r[1])), r[2]), reverse=True)
+    return [r[0] for r in records]
+
+
+def limit_snapshot(page, goal):
+    """Restore up to 250 actions in whole-node groups from this document's atomic read."""
+    rows = page.pop("dense_rows", None)
+    if rows is None:
+        return
+    semantics = page["marker"][8]  # snapshot.js: semantic rows; covered actions have no selectable row.
+    groups = {}
+    for row in rows:
+        groups.setdefault(semantics[row[0]]["node"], []).append(row)
+    ranked = groups.values()
+    if goal and len(rows) > 250:
+        ranked = _prioritize(ranked, goal, lambda g: (semantics[i]["label"] for i, _, _ in g))
+    kept = []
+    for group in ranked:
+        if len(group) <= 250 - len(kept):
+            for i, action_id, rect in group:
+                action = {**semantics[i], "id": action_id}
+                if rect is not None:
+                    action["rect"] = rect
+                kept.append(action)
+            if len(kept) == 250:
+                break
+    page["omitted_actions"] += len(rows) - len(kept)
+    page["actions"][:0] = kept  # Followed by scroll and wait, as on smaller pages.
+
+
 def build_request(page, goal, history, elements, targets, controls, *, max_bytes=None, screenshot=None):
     """Return a bounded body and the exact target groups it offers, without changing the observation.
     A `screenshot` (base64 JPEG of the viewport) adds the screen operations and their Box heads."""
@@ -77,6 +128,9 @@ def build_request(page, goal, history, elements, targets, controls, *, max_bytes
         ) for h in history
     ]
 
+    target_count = sum(map(len, targets.values()))
+    observed_count = target_count + page.get("omitted_actions", 0)
+
     def assemble(kept, kept_text, kept_recent):
         indices = {e["index"] for e in kept}
         offered = {op: {i: a for i, a in group.items() if i.split(":")[0] in indices}
@@ -93,6 +147,9 @@ def build_request(page, goal, history, elements, targets, controls, *, max_bytes
         }
         # Dropping old history also removes evidence the model might otherwise use for completion.
         context["incomplete"] = any(context[k] for k in context if k != "max_request_bytes")
+        offered_count = sum(map(len, offered.values()))
+        context.update(observed_count=observed_count, offered_count=offered_count,
+                       omitted_count=observed_count - offered_count)
         operations = {op: LABELS[op] for op in offered}
         if screenshot is not None:
             operations.update(VISUAL_LABELS)
@@ -139,7 +196,7 @@ def build_request(page, goal, history, elements, targets, controls, *, max_bytes
                 high = mid - 1
         return assemble(kept, text[:low], kept_recent)
 
-    # Preserve the newest history and complete current element groups in document order.
+    # Preserve the newest history before dropping element groups.
     while kept_recent:
         kept_recent = kept_recent[1:]
         body, offered = assemble(kept, kept_text, kept_recent)
@@ -148,12 +205,25 @@ def build_request(page, goal, history, elements, targets, controls, *, max_bytes
     body, offered = assemble([], "", [])
     if request_bytes(body) > max_bytes:
         raise ValueError(f"Goal and fixed request exceed the {max_bytes}-byte budget; no action executed.")
-    low, high = 0, len(elements)
+    # Whole target groups only. Prefer observed labels/options that distinguish the goal;
+    # never derive an executable choice from the goal itself.
+    def labels(element):
+        yield element["label"]
+        for option in element.get("options", ()):
+            yield option["label"]
+
+    ranked = _prioritize(elements, goal, labels)
+    # A native dropdown can exceed the entire budget on its own. It must not hide
+    # every smaller group behind it when it happens to have the strongest label match.
+    start = 0
+    while start < len(ranked) and request_bytes(assemble([ranked[start]], "", [])[0]) > max_bytes:
+        start += 1
+    low, high = 0, len(ranked) - start
     while low < high:
         mid = (low + high + 1) // 2
-        candidate, _ = assemble(elements[:mid], "", [])
+        candidate, _ = assemble(ranked[start:start + mid], "", [])
         if request_bytes(candidate) <= max_bytes:
             low = mid
         else:
             high = mid - 1
-    return assemble(elements[:low], "", [])
+    return assemble(ranked[start:start + low], "", [])

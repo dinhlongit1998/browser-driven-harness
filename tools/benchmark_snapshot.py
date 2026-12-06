@@ -48,11 +48,14 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output", required=True)
     parser.add_argument("--repeats", type=int, default=30)
+    parser.add_argument("--measure-settle", action="store_true",
+                        help="also measure the young-document quiet check on each stable fixture")
     args = parser.parse_args()
     if args.repeats < 2:
         parser.error("--repeats must be at least 2")
     revision = subprocess.check_output(["git", "rev-parse", "HEAD"], text=True).strip()
-    paths = [Path("scripts/jev_ultrafast") / p for p in ("snapshot.js", "model.py", "agent.py")]
+    paths = [Path("scripts/jev_ultrafast") / p for p in ("snapshot.js", "browser.py", "model.py", "context.py",
+                                                          "agent.py")]
     result = {"revision": revision, "python": platform.python_version(), "repeats": args.repeats,
               "source_hashes": {str(p): hashlib.sha256(p.read_bytes()).hexdigest() for p in paths},
               "model_calls": 0, "text_calls": 0, "fixtures": {}}
@@ -69,11 +72,16 @@ def main():
                     'grid-template-columns:repeat(20,60px);gap:2px}button{height:22px}</style>' + controls)
             browser.call("Page.navigate", url="data:text/html," + quote(html))
             browser.observe(screenshot=False)
-            snapshots, construction, sizes = [], [], []
+            snapshots, construction, sizes, settling = [], [], [], []
             for _ in range(args.repeats):
                 start = time.perf_counter()
                 page = browser.observe(screenshot=False)
                 snapshots.append((time.perf_counter() - start) * 1000)
+                if args.measure_settle:
+                    start = time.perf_counter()
+                    # Exercise the same path for every warm sample, even after the document ages out.
+                    browser.settle(page, young_ms=float("inf"))
+                    settling.append((time.perf_counter() - start) * 1000)
                 start = time.perf_counter()
                 request = capture_request(page)
                 construction.append((time.perf_counter() - start) * 1000)
@@ -85,7 +93,8 @@ def main():
             shared = before.keys() & after.keys()
             result["fixtures"][name] = {
                 "snapshot_ms": summary(snapshots), "construction_ms": summary(construction),
-                "request_bytes": summary(sizes), "offered_elements": len(before),
+                "request_bytes": summary(sizes), "observed_elements": len(before),
+                "offered_elements": len(request["state"]["elements"]),
                 "snapshot_omitted_actions": page.get("omitted_actions", 0),
                 "context": request.get("state", {}).get("context", {}),
                 "stable_targets": sum(before[k] == after[k] for k in shared),
@@ -94,6 +103,9 @@ def main():
                                              model.action_space(page["actions"])[1].values() for a in group.values()),
                 "samples": {"snapshot_ms": snapshots, "construction_ms": construction, "request_bytes": sizes},
             }
+            if settling:
+                result["fixtures"][name]["settle_ms"] = summary(settling)
+                result["fixtures"][name]["samples"]["settle_ms"] = settling
     finally:
         browser.close()
     output = Path(args.output)

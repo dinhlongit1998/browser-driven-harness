@@ -126,6 +126,8 @@ with Agent(
 
 Closed shadow roots outside visual regions, arbitrary keyboard widgets, directory uploads, rotated or skewed iframe owners, and drags across documents are not supported. On heavy pages, the snapshot or request budget may omit controls; use a verified scope or manual control instead of repeating a blocked run.
 
+On dense pages Jev prioritizes observed control groups that match the goal when the action list or request exceeds its budget. IDs still refer to the observed nodes; matching a label is not proof of success, and an omitted control may still require a narrower scope. For search forms, a field readback verifies typing, not that the query was applied. When the caller knows the required result, use `done_when` to check the actual receipt or applied-filter summary.
+
 ## Privacy and network access
 
 - **Browser Harness CLI:** the pinned upstream release has opt-out telemetry that can include script input, stdout, and action summaries. Set `BH_TELEMETRY=0` **before launching that CLI**, as in the examples. The editable Browser Harness copy in the local development setup has the sender removed. That patch is local; a fresh upstream checkout or `uv sync` does not carry it.
@@ -136,6 +138,8 @@ Closed shadow roots outside visual regions, arbitrary keyboard widgets, director
 ## Benchmarks
 
 [Historical performance runs](docs/performance.md), the [window-rendering comparison](docs/window-fix-measurement.json), and the [snapshot-context benchmark](docs/snapshot-context-benchmark.md) record their own revisions and measurement boundaries. They are not performance guarantees for the current checkout. The [offline](docs/capability-benchmark-offline.json) and [live](docs/capability-benchmark-live.json) capability reports contain their source hashes and independent proof fields.
+
+The [browser-operation improvement results](docs/browser-operation-improvements.md) compare this revision with `33fb131` on form completion, dense pages and the visual fallback, and list what did not improve.
 
 For a repeatable run, start a **separate** headless Chrome profile (Linux example; select an unused port):
 
@@ -159,6 +163,8 @@ uv run --locked python tools/challenge_capabilities.py --compare-gemini --repeat
 ```
 
 The comparison makes live API calls. It alternates provider order, uses the same browser executor and text helper, and scores the result via independent DOM readback. It reports pass counts, median decision latency, median time for passing runs, and HTTP POST attempts including retries. Both providers run **DOM-only** here: the [Gemini Decisions API](https://aistudio.google.com/docs/decisions-api) comparison does not test Jev's image Box fallback. Failed cases are included in the report and cause a nonzero exit.
+
+The capability report includes cumulative per-case times for observation, settling, guarded input, request construction and HTTP POSTs, alongside setup and independent verification. These timings overlap; do not add them to obtain wall time. To measure local observation without a model, run `uv run --locked python tools/benchmark_snapshot.py --measure-settle --output artifacts/snapshot.json` against the isolated browser above.
 
 ## Development
 
