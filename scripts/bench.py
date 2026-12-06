@@ -1,4 +1,4 @@
-"""Before/after benchmark for the browser-jev-harness skill.
+"""Before/after benchmark for the browser-driven-harness skill.
 
     uv run --env-file .env python scripts/bench.py
 

@@ -1,9 +1,9 @@
 ---
-name: browser-jev-harness
+name: browser-driven-harness
 description: "Drive a web page from one natural-language goal using TypeSafe Jev inside Browser Harness or DrissionPage. Choose operations and observed targets in one request per step. Supports open shadow roots, frames, nested vertical scrolling, opener-related popup tabs, explicitly authorized file uploads, declared DOM drag/drop, bounded positional canvas clicks, and an experimental screenshot fallback for clicks and typing inside canvases, frames, and plugins. Use manual browser control after BLOCKED or for closed shadow roots, unsupported widgets, and heavy pages that exceed context limits."
 ---
 
-# browser-jev-harness
+# browser-driven-harness
 
 Runs the [jev-ultrafast](https://github.com/browser-use/jev-ultrafast) decision loop on a `browser-harness` tab.
 Each step is one TypeSafe request that returns both the operation (`CLICK`, `TYPE_TEXT`, `SELECT`, `SCROLL_*`,
