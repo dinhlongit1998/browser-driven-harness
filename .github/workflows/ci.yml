@@ -26,4 +26,4 @@ jobs:
           cp -r SKILL.md scripts references evals "$d"
           cd "$d"
           uv run --no-project --with-requirements scripts/requirements.txt python -c \
-            "import sys; sys.path.insert(0, 'scripts'); import jev_helpers, jev_ultrafast.skill")
+            "import sys; sys.path.insert(0, 'scripts'); import jev_helpers, jev_ultrafast.skill"
