@@ -1,0 +1,159 @@
+"""Compact, bounded decision requests. Budgets measure UTF-8 JSON bodies, excluding image assets."""
+
+import json
+import os
+import uuid
+
+from .questions import NEXT_ACTION, TARGET, TARGET_VISUAL
+
+DEFAULT_MAX_BYTES = 64 * 1024
+LABELS = {
+    "CLICK": "Click an observed element.",
+    "TYPE_TEXT": "Enter or replace text in an editable field; a text LLM supplies the value from the goal.",
+    "SELECT": "Select an observed dropdown option.",
+    "SCROLL_DOWN": "Scroll an observed page or scroll area down to reveal more controls.",
+    "SCROLL_UP": "Scroll an observed page or scroll area up.",
+    "SWITCH_TAB": "Switch to an observed related popup/tab; unrelated user tabs are not offered.",
+    "DRAG": "Drag an observed draggable element to an observed drop zone.",
+    "UPLOAD": "Upload only a file explicitly authorized by the caller to an observed file input.",
+    "CANVAS_CLICK": "Click a named canvas grid region only when the goal identifies that position. "
+                    "Regions are not recognized visual objects; otherwise choose BLOCKED.",
+}
+
+# Screen operations, offered only with a screenshot; their target is a Box inside an observed visual region.
+VISUAL_LABELS = {
+    "VISUAL_CLICK": "Click a control visible in `screenshot` inside one of state.visual_regions (a canvas, "
+                    "embedded frame, or plugin) that state.elements does not offer.",
+    "VISUAL_TYPE": "Enter text into a field visible in `screenshot` inside one of state.visual_regions that "
+                   "state.elements does not offer; a text LLM supplies the value from the goal.",
+}
+VISUAL_TARGETS = {
+    "VISUAL_CLICK": "the single control in `screenshot` to click next to advance the goal",
+    "VISUAL_TYPE": "the single text field in `screenshot` to type into next to advance the goal",
+}
+
+
+def request_bytes(body):
+    """Matches httpx's JSON serialization, without image assets; this is not a token estimate.
+    TypeSafe bounds image size itself, and the budget bounds the text the model reads."""
+    text = {k: v for k, v in body.items() if k != "assets"}
+    return len(json.dumps(text, ensure_ascii=False, separators=(",", ":"), allow_nan=False).encode("utf-8"))
+
+
+def add_screenshot(body, screenshot, goal, regions):
+    """Attach the viewport screenshot plus an availability and a Box head for each screen operation."""
+    ref = "screenshot-" + uuid.uuid4().hex
+    body["assets"] = {ref: {"type": "image", "format": "jpg", "data_base64": screenshot}}
+    body["state"]["screenshot"] = ref
+    # Viewport CSS pixels of the elements the DOM cannot describe; a screen target must fall inside one.
+    body["state"]["visual_regions"] = [{k: r[k] for k in ("kind", "label", "rect")} for r in regions]
+    for operation, find in VISUAL_TARGETS.items():
+        body["questions"][operation.lower() + "_available"] = {
+            "type": "noul",
+            "instructions": {"goal": goal, "target": find, "question": "Is this next target actually visible and "
+                             "unambiguous in screenshot, inside one of state.visual_regions? For a text field, it "
+                             "must NOT be a password or login field."},
+        }
+        body["questions"][operation.lower() + "_target"] = {
+            "type": "box",
+            "instructions": {"goal": goal, "find": find, "rules": TARGET_VISUAL},
+        }
+
+
+def build_request(page, goal, history, elements, targets, controls, *, max_bytes=None, screenshot=None):
+    """Return a bounded body and the exact target groups it offers, without changing the observation.
+    A `screenshot` (base64 JPEG of the viewport) adds the screen operations and their Box heads."""
+    if max_bytes is None:
+        try:
+            max_bytes = int(os.environ.get("TYPESAFE_MAX_REQUEST_BYTES", DEFAULT_MAX_BYTES))
+        except ValueError:
+            raise ValueError("TYPESAFE_MAX_REQUEST_BYTES must be a positive byte budget; no action executed.") from None
+    if type(max_bytes) is not int or max_bytes <= 0:
+        raise ValueError("Request byte budget must be a positive integer; no action executed.")
+    text = page["text"]
+    recent = [
+        {k: h.get(k) for k in ("action", "kind", "text", "page_changed")} | (
+            {"typed": h["typed"]} if h.get("typed") else {}
+        ) for h in history
+    ]
+
+    def assemble(kept, kept_text, kept_recent):
+        indices = {e["index"] for e in kept}
+        offered = {op: {i: a for i, a in group.items() if i.split(":")[0] in indices}
+                   for op, group in targets.items()}
+        offered = {op: group for op, group in offered.items() if group}
+        context = {
+            "max_request_bytes": max_bytes,
+            "omitted_elements": len(elements) - len(kept),
+            "omitted_text_chars": len(text) - len(kept_text),
+            "omitted_history": len(history) - len(kept_recent),
+            "snapshot_omitted_actions": page.get("omitted_actions", 0),
+            "snapshot_text_truncated": bool(page.get("text_truncated", False)),
+            "snapshot_omitted_frames": page.get("omitted_frames", 0),
+        }
+        # Dropping old history also removes evidence the model might otherwise use for completion.
+        context["incomplete"] = any(context[k] for k in context if k != "max_request_bytes")
+        operations = {op: LABELS[op] for op in offered}
+        if screenshot is not None:
+            operations.update(VISUAL_LABELS)
+        operations.update({key: value["label"] for key, value in controls.items()})
+        operations["BLOCKED"] = "No supported operation can progress."
+        if not context["incomplete"]:
+            operations["DONE"] = "Every requirement is visibly satisfied."
+        questions = {"operation": {"type": "choice", "criteria": operations,
+                                   "instructions": {"goal": goal, "rules": NEXT_ACTION}}}
+        for op, group in offered.items():
+            questions[op.lower() + "_target"] = {
+                "type": "choice",
+                "criteria": {i: f"[{i}] in state.elements" for i in group},
+                "instructions": {"goal": goal, "operation": op, "rules": [NEXT_ACTION, TARGET]},
+            }
+        body = {
+            "model": os.environ.get("TYPESAFE_MODEL", "jev-latest"),
+            "state": {"page": {"url": page["url"], "title": page["title"], "text": kept_text},
+                      "elements": kept, "recent_actions": kept_recent, "context": context},
+            "questions": questions,
+        }
+        if "scope_selector" in page:
+            body["state"]["page"]["scope_selector"] = page["scope_selector"]
+        if screenshot is not None:
+            add_screenshot(body, screenshot, goal, page.get("visual_regions") or [])
+        return body, offered
+
+    kept, kept_text, kept_recent = elements, text, recent
+    body, offered = assemble(kept, kept_text, kept_recent)
+    if request_bytes(body) <= max_bytes:
+        return body, offered
+
+    # Prefer the longest text prefix that fits; if even empty text cannot fit, drop it entirely.
+    kept_text = ""
+    empty_body, _ = assemble(kept, "", kept_recent)
+    if request_bytes(empty_body) <= max_bytes:
+        low, high = 0, len(text)
+        while low < high:
+            mid = (low + high + 1) // 2
+            candidate, _ = assemble(kept, text[:mid], kept_recent)
+            if request_bytes(candidate) <= max_bytes:
+                low = mid
+            else:
+                high = mid - 1
+        return assemble(kept, text[:low], kept_recent)
+
+    # Preserve the newest history and complete current element groups in document order.
+    while kept_recent:
+        kept_recent = kept_recent[1:]
+        body, offered = assemble(kept, kept_text, kept_recent)
+        if request_bytes(body) <= max_bytes:
+            return body, offered
+    body, offered = assemble([], "", [])
+    if request_bytes(body) > max_bytes:
+        raise ValueError(f"Goal and fixed request exceed the {max_bytes}-byte budget; no action executed.")
+    low, high = 0, len(elements)
+    while low < high:
+        mid = (low + high + 1) // 2
+        candidate, _ = assemble(elements[:mid], "", [])
+        if request_bytes(candidate) <= max_bytes:
+            low = mid
+        else:
+            high = mid - 1
+    return assemble(elements[:low], "", [])

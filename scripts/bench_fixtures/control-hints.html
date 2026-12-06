@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<title>Orders · Control hints</title>
+<style>
+  body { max-width: 36rem; margin: 2rem auto; font: 16px system-ui; }
+  article { border: 1px solid #aaa; padding: 0.75rem; margin-block: 0.75rem; }
+  button { min-width: 3rem; min-height: 2rem; }
+  svg { width: 16px; height: 16px; vertical-align: middle; }
+</style>
+<h1>Orders</h1>
+<article>
+  <h2>Order #1001</h2>
+  <button type="button" data-result="Editing order #1001">Edit</button>
+</article>
+<article>
+  <h2>Order #1024</h2>
+  <button type="button" data-result="Editing order #1024">Edit</button>
+</article>
+<div>
+  <button type="button" data-result="Receipt opened"><svg data-icon="receipt" aria-hidden="true" viewBox="0 0 16 16"><path fill="none" stroke="currentColor" d="M3 1h10v14l-2-2-3 2-3-2-2 2zM5 5h6M5 8h6"/></svg></button>
+  <button type="button" data-result="Archive opened"><svg data-icon="archive" aria-hidden="true" viewBox="0 0 16 16"><path fill="none" stroke="currentColor" d="M2 2h12v4H2zM3 6v8h10V6M6 9h4"/></svg></button>
+  <button type="button" data-result="Help opened">Help</button>
+</div>
+<p role="status" id="result"></p>
+<script>
+  for (const button of document.querySelectorAll('button')) {
+    button.addEventListener('click', () => {
+      document.querySelector('#result').textContent = button.dataset.result;
+    });
+  }
+</script>
+</html>

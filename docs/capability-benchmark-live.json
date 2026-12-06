@@ -1,0 +1,471 @@
+{
+  "schema_version": 1,
+  "mode": "live",
+  "repeats": 1,
+  "passed": 10,
+  "total": 10,
+  "verification": "independent DOM outcome readback",
+  "agent_passed": 9,
+  "agent_total": 9,
+  "contract_passed": 1,
+  "contract_total": 1,
+  "source_sha256": {
+    "scripts/jev_ultrafast/agent.py": "836752edaa462eb95d8642d1b2444547881802f93e302e5455267a2d3828e218",
+    "scripts/jev_ultrafast/browser.py": "4385bca87c81ae14898419452d35ec2abb8fdc91926f38d1c7d37270654cc924",
+    "scripts/jev_ultrafast/snapshot.js": "ce265c3c3c8c3c95f204bc30da6f2a6c6e40d4c2dfa29a39d1e658d253510808",
+    "scripts/jev_ultrafast/contexts.py": "6901cddb99aeff102d2e893288abb9cf396f3f94eaf2e7e2f1ac7ac988da90c3",
+    "scripts/jev_ultrafast/frame_transport.py": "2093dd3eca237b7c7d0aa72f4c3a81976568637cdf9b010fa9eef72c0f063b1f",
+    "scripts/jev_ultrafast/tabs.py": "0504411331f22ef7a873674cac5d11609636dd045cd29e619e3ad618c11faa93",
+    "scripts/jev_ultrafast/uploads.py": "ee41af9d6cc8aa01d213c85cd11fdc905570c0fa2f7ff3ce0d82f035dc3c6f11",
+    "scripts/jev_ultrafast/pointer.py": "17d391f38bc66faafee90a381df40ac75261fcd04707d441132d725fc3cd5756",
+    "scripts/jev_ultrafast/model.py": "b941991f0e6c933d3554328d07f032974369be35aad8af27dc674ab2fcf4b34b",
+    "scripts/jev_ultrafast/context.py": "5c6d325a511275e522ce1a8715301d18b2a6321f6995982398a7fd4d5962918a",
+    "scripts/jev_ultrafast/questions.py": "9d0d5700bd2e42c626ab4dc38c4a1a42eab9af519cc1fa0db20a67431042df3a",
+    "scripts/jev_ultrafast/skill.py": "fc4ec3bb76ec2161842d325749d57089a789f1a42b97a6e091f231c2a6195e7a",
+    "scripts/jev_ultrafast/drission.py": "89f780b78abfc8a37680133bdd133d89bd19f6aa877254c2702b89ca43d728a2",
+    "tools/challenge_capabilities.py": "9c5f543209ff62bf2155109518a90fdd7308448d52d678809eaaf44529868b5b"
+  },
+  "source_changed_during_run": false,
+  "browser_connections_opened": 0,
+  "call_counting": "actual model/text HTTP POST attempts, including retries and failures",
+  "action_counting": "returned Browser.act and TabManager.switch calls; not outcome proof",
+  "timing_scope": "browser setup through independent verification; cleanup excluded",
+  "text_prefetch_enabled": false,
+  "action_attempts": 19,
+  "action_count": 15,
+  "action_errors": 4,
+  "model_calls": 28,
+  "text_calls": 1,
+  "cases": [
+    {
+      "name": "nested-scroll",
+      "passed": 1,
+      "total": 1,
+      "elapsed_ms": {
+        "min": 2972,
+        "median": 2972,
+        "max": 2972
+      },
+      "action_attempts": 4,
+      "action_count": 4,
+      "action_errors": 0,
+      "model_calls": 6,
+      "text_calls": 0
+    },
+    {
+      "name": "open-shadow",
+      "passed": 1,
+      "total": 1,
+      "elapsed_ms": {
+        "min": 23971,
+        "median": 23971,
+        "max": 23971
+      },
+      "action_attempts": 2,
+      "action_count": 2,
+      "action_errors": 0,
+      "model_calls": 3,
+      "text_calls": 1
+    },
+    {
+      "name": "same-origin-nested-frame",
+      "passed": 1,
+      "total": 1,
+      "elapsed_ms": {
+        "min": 1877,
+        "median": 1877,
+        "max": 1877
+      },
+      "action_attempts": 1,
+      "action_count": 1,
+      "action_errors": 0,
+      "model_calls": 3,
+      "text_calls": 0
+    },
+    {
+      "name": "cross-origin-frame",
+      "passed": 1,
+      "total": 1,
+      "elapsed_ms": {
+        "min": 1720,
+        "median": 1720,
+        "max": 1720
+      },
+      "action_attempts": 1,
+      "action_count": 1,
+      "action_errors": 0,
+      "model_calls": 3,
+      "text_calls": 0
+    },
+    {
+      "name": "authorized-upload",
+      "passed": 1,
+      "total": 1,
+      "elapsed_ms": {
+        "min": 1081,
+        "median": 1081,
+        "max": 1081
+      },
+      "action_attempts": 1,
+      "action_count": 1,
+      "action_errors": 0,
+      "model_calls": 2,
+      "text_calls": 0
+    },
+    {
+      "name": "upload-security-rejection",
+      "passed": 1,
+      "total": 1,
+      "elapsed_ms": {
+        "min": 171,
+        "median": 171,
+        "max": 171
+      },
+      "action_attempts": 4,
+      "action_count": 0,
+      "action_errors": 4,
+      "model_calls": 0,
+      "text_calls": 0
+    },
+    {
+      "name": "native-drag",
+      "passed": 1,
+      "total": 1,
+      "elapsed_ms": {
+        "min": 1359,
+        "median": 1359,
+        "max": 1359
+      },
+      "action_attempts": 1,
+      "action_count": 1,
+      "action_errors": 0,
+      "model_calls": 2,
+      "text_calls": 0
+    },
+    {
+      "name": "semantic-canvas",
+      "passed": 1,
+      "total": 1,
+      "elapsed_ms": {
+        "min": 1525,
+        "median": 1525,
+        "max": 1525
+      },
+      "action_attempts": 1,
+      "action_count": 1,
+      "action_errors": 0,
+      "model_calls": 3,
+      "text_calls": 0
+    },
+    {
+      "name": "canvas-position-region",
+      "passed": 1,
+      "total": 1,
+      "elapsed_ms": {
+        "min": 1118,
+        "median": 1118,
+        "max": 1118
+      },
+      "action_attempts": 1,
+      "action_count": 1,
+      "action_errors": 0,
+      "model_calls": 2,
+      "text_calls": 0
+    },
+    {
+      "name": "popup-tab",
+      "passed": 1,
+      "total": 1,
+      "elapsed_ms": {
+        "min": 2048,
+        "median": 2048,
+        "max": 2048
+      },
+      "action_attempts": 3,
+      "action_count": 3,
+      "action_errors": 0,
+      "model_calls": 4,
+      "text_calls": 0
+    }
+  ],
+  "results": [
+    {
+      "name": "nested-scroll",
+      "repeat": 1,
+      "passed": true,
+      "execution": "live-agent",
+      "model_calls": 6,
+      "text_calls": 0,
+      "proof": {
+        "result": "nested",
+        "nested_scroll_top": 351,
+        "document_scroll_top": 0
+      },
+      "setup_ms": 126,
+      "agent_status": "done",
+      "agent_steps": 4,
+      "agent_decisions": 6,
+      "text_prefetches": 0,
+      "verification_ms": 3,
+      "elapsed_ms": 2972,
+      "action_attempts": 4,
+      "action_count": 4,
+      "action_errors": 0,
+      "actions_by_kind": {
+        "scroll": 3,
+        "click": 1
+      },
+      "browser_connections_opened": 0
+    },
+    {
+      "name": "open-shadow",
+      "repeat": 1,
+      "passed": true,
+      "execution": "live-agent",
+      "model_calls": 3,
+      "text_calls": 1,
+      "proof": {
+        "value": "Ada Lovelace",
+        "saved_name": "Ada Lovelace"
+      },
+      "setup_ms": 167,
+      "agent_status": "done",
+      "agent_steps": 2,
+      "agent_decisions": 3,
+      "text_prefetches": 0,
+      "verification_ms": 3,
+      "elapsed_ms": 23971,
+      "action_attempts": 2,
+      "action_count": 2,
+      "action_errors": 0,
+      "actions_by_kind": {
+        "fill": 1,
+        "click": 1
+      },
+      "browser_connections_opened": 0
+    },
+    {
+      "name": "same-origin-nested-frame",
+      "repeat": 1,
+      "passed": true,
+      "execution": "live-agent",
+      "model_calls": 3,
+      "text_calls": 0,
+      "proof": {
+        "result": "frame",
+        "nested": true
+      },
+      "setup_ms": 215,
+      "agent_status": "done",
+      "agent_steps": 1,
+      "agent_decisions": 3,
+      "text_prefetches": 0,
+      "verification_ms": 1,
+      "elapsed_ms": 1877,
+      "action_attempts": 1,
+      "action_count": 1,
+      "action_errors": 0,
+      "actions_by_kind": {
+        "click": 1
+      },
+      "browser_connections_opened": 0
+    },
+    {
+      "name": "cross-origin-frame",
+      "repeat": 1,
+      "passed": true,
+      "execution": "live-agent",
+      "model_calls": 3,
+      "text_calls": 0,
+      "proof": {
+        "result": "frame",
+        "message_origin": "http://localhost:43173",
+        "expected_origin": "http://localhost:43173",
+        "root_origin": "http://127.0.0.1:43173",
+        "cross_origin_blocked": true
+      },
+      "setup_ms": 196,
+      "agent_status": "done",
+      "agent_steps": 1,
+      "agent_decisions": 3,
+      "text_prefetches": 0,
+      "verification_ms": 3,
+      "elapsed_ms": 1720,
+      "action_attempts": 1,
+      "action_count": 1,
+      "action_errors": 0,
+      "actions_by_kind": {
+        "click": 1
+      },
+      "browser_connections_opened": 0
+    },
+    {
+      "name": "authorized-upload",
+      "repeat": 1,
+      "passed": true,
+      "execution": "live-agent",
+      "model_calls": 2,
+      "text_calls": 0,
+      "proof": {
+        "names": [
+          "challenge.txt"
+        ],
+        "sizes": [
+          18
+        ],
+        "acknowledgement": "challenge.txt",
+        "change_events": 1
+      },
+      "setup_ms": 142,
+      "agent_status": "done",
+      "agent_steps": 1,
+      "agent_decisions": 2,
+      "text_prefetches": 0,
+      "verification_ms": 3,
+      "elapsed_ms": 1081,
+      "action_attempts": 1,
+      "action_count": 1,
+      "action_errors": 0,
+      "actions_by_kind": {
+        "upload": 1
+      },
+      "browser_connections_opened": 0
+    },
+    {
+      "name": "upload-security-rejection",
+      "repeat": 1,
+      "passed": true,
+      "execution": "offline-contract",
+      "model_calls": 0,
+      "text_calls": 0,
+      "proof": {
+        "selected_files": 0,
+        "change_events": 0,
+        "acknowledgement": "",
+        "rejected_unoffered_indices": [
+          -1,
+          1,
+          true,
+          "/not-authorized.txt"
+        ]
+      },
+      "setup_ms": 149,
+      "verification_ms": 1,
+      "elapsed_ms": 171,
+      "action_attempts": 4,
+      "action_count": 0,
+      "action_errors": 4,
+      "actions_by_kind": {},
+      "browser_connections_opened": 0
+    },
+    {
+      "name": "native-drag",
+      "repeat": 1,
+      "passed": true,
+      "execution": "live-agent",
+      "model_calls": 2,
+      "text_calls": 0,
+      "proof": {
+        "result": "dragged",
+        "trusted_start": true,
+        "trusted_drop": true,
+        "drop_events": 1
+      },
+      "setup_ms": 128,
+      "agent_status": "done",
+      "agent_steps": 1,
+      "agent_decisions": 2,
+      "text_prefetches": 0,
+      "verification_ms": 4,
+      "elapsed_ms": 1359,
+      "action_attempts": 1,
+      "action_count": 1,
+      "action_errors": 0,
+      "actions_by_kind": {
+        "drag": 1
+      },
+      "browser_connections_opened": 0
+    },
+    {
+      "name": "semantic-canvas",
+      "repeat": 1,
+      "passed": true,
+      "execution": "live-agent",
+      "model_calls": 3,
+      "text_calls": 0,
+      "proof": {
+        "result": "canvas"
+      },
+      "setup_ms": 159,
+      "agent_status": "done",
+      "agent_steps": 1,
+      "agent_decisions": 3,
+      "text_prefetches": 0,
+      "verification_ms": 3,
+      "elapsed_ms": 1525,
+      "action_attempts": 1,
+      "action_count": 1,
+      "action_errors": 0,
+      "actions_by_kind": {
+        "click": 1
+      },
+      "browser_connections_opened": 0
+    },
+    {
+      "name": "canvas-position-region",
+      "repeat": 1,
+      "passed": true,
+      "execution": "live-agent",
+      "model_calls": 2,
+      "text_calls": 0,
+      "proof": {
+        "result": "top-right",
+        "region": 2,
+        "trusted": true,
+        "clicks": 1
+      },
+      "setup_ms": 165,
+      "agent_status": "done",
+      "agent_steps": 1,
+      "agent_decisions": 2,
+      "text_prefetches": 0,
+      "verification_ms": 2,
+      "elapsed_ms": 1118,
+      "action_attempts": 1,
+      "action_count": 1,
+      "action_errors": 0,
+      "actions_by_kind": {
+        "canvas_click": 1
+      },
+      "browser_connections_opened": 0
+    },
+    {
+      "name": "popup-tab",
+      "repeat": 1,
+      "passed": true,
+      "execution": "live-agent",
+      "model_calls": 4,
+      "text_calls": 0,
+      "proof": {
+        "path": "/popup-result",
+        "has_opener": true,
+        "confirmation": "confirmed"
+      },
+      "setup_ms": 160,
+      "agent_status": "done",
+      "agent_steps": 3,
+      "agent_decisions": 4,
+      "text_prefetches": 0,
+      "verification_ms": 3,
+      "elapsed_ms": 2048,
+      "action_attempts": 3,
+      "action_count": 3,
+      "action_errors": 0,
+      "actions_by_kind": {
+        "click": 2,
+        "switch_tab": 1
+      },
+      "browser_connections_opened": 0
+    }
+  ]
+}

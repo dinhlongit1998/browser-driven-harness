@@ -1,0 +1,36 @@
+{
+  "baseline_revision": "83b38a70df15906dd82e078765a30ab02472918e",
+  "baseline_hashes": {
+    "scripts/jev_ultrafast/context.py": null,
+    "scripts/jev_ultrafast/observation.py": null,
+    "scripts/jev_ultrafast/model.py": "ea25d0ce349428ebe31ecfdb32619beecfcb48d6a51d312a20ee2d94405e7b1d",
+    "scripts/jev_ultrafast/snapshot.js": "883f7fdae94e2dd71eac04068a9a61a12780dc43b8d05f47f4b6fcb3713596bd",
+    "scripts/jev_ultrafast/browser.py": "79663b80a5af41f61d70e281a8712c5884ae4f2d75d30df055d29b2b571c481d",
+    "scripts/jev_ultrafast/agent.py": "cb5cb1f0f1fedcd35b4a65f0d4447b41ce97b4b4b1a8e5c5a115f9bf335c21a1",
+    "scripts/jev_ultrafast/questions.py": "60530b4ebe8575598be152ddcdbacb94fac28757e7b3e5623e52e2d140858ada",
+    "tools/benchmark_snapshot.py": "fa1b33c711fec000adf44ec781ad4b1b764121eb094e79b464a517b79cd483a3"
+  },
+  "after_hashes": {
+    "scripts/jev_ultrafast/context.py": "b8ea9851ffcf5d7366f7d8a7b4550c90c6b17d9ff81350e8471e6b73a56c25dd",
+    "scripts/jev_ultrafast/observation.py": "b05c4783ac3e5c34076712d7a9fefdb880c2c587f278a580c2d5ddd38aef70ff",
+    "scripts/jev_ultrafast/model.py": "c1d2beed92be7fa17b6d13e04ae270fa8ae26ad875f99ac2e2b13583e65eda63",
+    "scripts/jev_ultrafast/snapshot.js": "3e06d6d72b837c72a6f783aafcc37da462799aed5fc93d25e96b06f38da8c989",
+    "scripts/jev_ultrafast/browser.py": "79663b80a5af41f61d70e281a8712c5884ae4f2d75d30df055d29b2b571c481d",
+    "scripts/jev_ultrafast/agent.py": "08a0b85cab5ebc5eeb3f6b5815df0fdb566fa21f8aec30bd001a4550e946b7de",
+    "scripts/jev_ultrafast/questions.py": "60530b4ebe8575598be152ddcdbacb94fac28757e7b3e5623e52e2d140858ada",
+    "tools/benchmark_snapshot.py": "fa1b33c711fec000adf44ec781ad4b1b764121eb094e79b464a517b79cd483a3"
+  },
+  "benchmark_protocol_unchanged": true,
+  "browser_metadata_equal": true,
+  "notes": [
+    "Baseline code matches the recorded source hashes and HEAD revision. New context/observation modules were absent in baseline.",
+    "The original benchmark harness was unchanged between before and after runs. Supplemental DOM checks are separate.",
+    "p95 uses sorted_samples[floor((n-1)*0.95)] in both arms; it is not nearest-rank p95.",
+    "observed_targets_only is membership by construction; independent DOM execution checks are in tools/check_snapshot_context.py."
+  ],
+  "supplemental_check_hashes": {
+    "tools/check_snapshot_context.py": "9ee62d3cb57b863342ad22ae64d0970966ff4923e6a76fd7c419422cf732fdb8",
+    "tests/test_context.py": "103fa8bcec55232e7981290de571ca87022722c21044d1531e16e8d587c6ca39",
+    "scripts/jev_ultrafast/static/app.js": "086ac9548322af690a8303749b683025825b346094ba6df8767783d4cc44b9b6"
+  }
+}

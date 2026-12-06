@@ -1,0 +1,2 @@
+DrissionPage==4.1.1.4
+httpx[http2]>=0.28,<1

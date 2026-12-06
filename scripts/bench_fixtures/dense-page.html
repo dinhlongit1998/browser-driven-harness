@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<title>Order review dashboard</title>
+<style>
+  body { margin: 16px; font: 14px system-ui; }
+  #backlog { display: grid; grid-template-columns: repeat(15, minmax(0, 1fr)); gap: 2px; }
+  button { font: inherit; min-height: 22px; }
+  #backlog button { height: 22px; padding: 0; white-space: nowrap; font-size: 11px; }
+  #review-panel { margin-top: 10px; border: 1px solid; padding: 8px; }
+  #result { margin: 4px 0; }
+  #review-tools { min-height: 30px; }
+</style>
+<h1>Order review dashboard</h1>
+<div id="review-tools">
+  <button type="button" id="toggle-tools" aria-expanded="false">Review tools</button>
+  <button type="button" id="save-review" hidden>Save review</button>
+</div>
+<div id="backlog"></div>
+<section id="review-panel" aria-label="Priority review">
+  <button type="button" data-order="1024">Review order #1024</button>
+  <p role="status" id="result">Awaiting review</p>
+</section>
+<button type="button" id="hide-review">Hide priority review</button>
+<script>
+  const backlog = document.querySelector('#backlog');
+  for (let order = 1; order <= 270; order++) {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.dataset.order = order;
+    button.textContent = 'Review #' + order;
+    backlog.append(button);
+  }
+  const result = document.querySelector('#result');
+  document.addEventListener('click', event => {
+    if (event.target.dataset.order) result.textContent = 'Reviewed order #' + event.target.dataset.order;
+    if (event.target.id === 'hide-review') document.querySelector('#review-panel').remove();
+    if (event.target.id === 'toggle-tools') {
+      const expanded = event.target.getAttribute('aria-expanded') === 'true';
+      event.target.setAttribute('aria-expanded', String(!expanded));
+      document.querySelector('#save-review').hidden = expanded;
+    }
+  });
+</script>
+</html>
