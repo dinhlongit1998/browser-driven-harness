@@ -203,6 +203,24 @@ PY
   authorization. It is an optional dependency and is not bundled. Read its LICENSE before using this backend for
   commercial work; the default harness path does not involve it.
 
+### Manual DrissionPage code after `BLOCKED`
+
+The Jev backend never uses DrissionPage locators; it acts on observed node IDs over CDP. These notes apply only
+when you write DrissionPage code yourself, where no guard checks the target for you. Each one is checked by
+`tools/check_drission_gotchas.py` against the installed version.
+
+- `tab.ele('.name')` and `tab.ele('#name')` match the **whole** `class` or `id` string. An element with
+  `class="a b"` is not found by `.a`; use `@class:a` (contains) or `css:.a` (real CSS).
+- To tell a missing element from a locator that does not match, ask the page and DrissionPage in the same session:
+  `tab.run_js('return document.querySelectorAll("…").length')` against `len(tab.eles(…))`.
+- An element object does not survive `tab.get(...)`; reading it afterwards raises `ElementLostError`. Read the
+  text or link into plain Python values first.
+- `tab.wait.eles_loaded(...)` returns `False` on timeout and, by default, does not raise. Act on the returned value.
+- `tab.get(url)` returns `False` for a failed navigation. In a loop over many pages, check it, isolate each item
+  in `try/except`, and record finished items so one failure does not discard the rest.
+- For an API you cannot confirm from the docs, read the installed source before using it
+  (`python -c "import DrissionPage; print(DrissionPage.__file__)"`); this checkout also keeps one in `vendor/`.
+
 ## Optional session recording with browser-capture
 
 **Off by default.** Start [`browser-capture`](https://github.com/duwqijlk/browser-capture) only if the user explicitly asks to record browser traffic or export a HAR for the current task. A request to browse, automate, debug, or verify an outcome is not permission to start a recording. Do not install or start it automatically, and do not carry permission into later requests. The task-scoped `ResponseCapture` below remains separate; prefer DOM readback when it proves the outcome.
