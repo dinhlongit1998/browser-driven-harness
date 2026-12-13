@@ -466,15 +466,33 @@ def test_prefetched_text_for_a_same_labelled_other_field_is_not_used(prefetching
     assert runner.state["history"][-1]["text"] == "book"
 
 
-@pytest.mark.parametrize("change", ["default_off", "no_key", "no_prediction", "not_editable"])
+def test_first_step_prefetch_reuses_single_empty_field(prefetching, monkeypatch):
+    runner = prefetching
+    runner.state["decisions"] = []
+    helper = Mock(return_value=("book", {"model": "test", "latency_ms": 10}))
+    monkeypatch.setattr(loop, "field_text", helper)
+    runner._prefetch_text(runner.state["page"])
+    runner.command("act", {"fingerprint": runner.state["page"]["fingerprint"]})
+    assert runner.state["text_calls"][-1]["prefetched"]
+    assert runner.state["history"][-1]["text"] == "book"
+    helper.assert_called_once()
+
+
+@pytest.mark.parametrize("change", ["default_off", "no_key", "ambiguous", "filled", "omitted", "not_editable"])
 def test_text_prefetch_needs_opt_in_and_an_editable_prediction(prefetching, monkeypatch, change):
     runner = prefetching
     if change == "default_off":
         monkeypatch.delenv("JEV_TEXT_PREFETCH")
     elif change == "no_key":
         monkeypatch.delenv("TEXT_MODEL_API_KEY")
-    elif change == "no_prediction":
+    elif change == "ambiguous":
         runner.state["decisions"] = []
+        runner.state["page"]["actions"].append(dict(runner.state["page"]["actions"][0], node=99, id="other"))
+    elif change == "filled":
+        runner.state["page"]["actions"][0]["value"] = "already entered"
+    elif change == "omitted":
+        runner.state["decisions"] = []
+        runner.state["page"]["omitted_actions"] = 1
     else:
         runner.state["decisions"] = [{"text_node": (None, 20)}]
     helper = Mock()

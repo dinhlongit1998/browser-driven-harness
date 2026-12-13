@@ -68,6 +68,15 @@ PY
 
 Use `tab_id=` and `expected_url=` to pin an existing tab. For dense pages, pass `scope_selector=` to restrict a helper to one rendered subtree. Scope is a context filter, not a privacy boundary; scoped runs do not offer document scrolling, frame traversal, popup switching, or screen fallback.
 
+For forms, `JEV_TEXT_PREFETCH=1` lets the text helper run alongside the decision request.
+It can try a single empty field on the first observation or an empty field predicted on the previous step.
+This is off by default: even an unused guess sends field context to the text service and can cost a request.
+Only an exact match of target and helper input can use the result.
+
+For Vietnamese research on Chinese monetization models, install the [China market playbook](domain-skills/x/china-market.md)
+in the Browser Harness workspace as described there. It covers public X, Xiaohongshu, Douyin, V2EX and Zhihu
+sources, separates reported sales from profit, and produces a ranked report and a local profile shortlist.
+
 ### Use DrissionPage instead
 
 Use `jev_drission` instead of `jev_helpers` and install [the separate requirements](scripts/requirements-drission.txt). This example runs without Browser Harness:
@@ -165,6 +174,15 @@ uv run --locked python tools/challenge_capabilities.py --compare-gemini --repeat
 The comparison makes live API calls. It alternates provider order, uses the same browser executor and text helper, and scores the result via independent DOM readback. It reports pass counts, median decision latency, median time for passing runs, and HTTP POST attempts including retries. Both providers run **DOM-only** here: the [Gemini Decisions API](https://aistudio.google.com/docs/decisions-api) comparison does not test Jev's image Box fallback. Failed cases are included in the report and cause a nonzero exit.
 
 The capability report includes cumulative per-case times for observation, settling, guarded input, request construction and HTTP POSTs, alongside setup and independent verification. These timings overlap; do not add them to obtain wall time. To measure local observation without a model, run `uv run --locked python tools/benchmark_snapshot.py --measure-settle --output artifacts/snapshot.json` against the isolated browser above.
+
+For browser action latency, run `uv run --locked python tools/benchmark_actions.py --output artifacts/actions.json`
+with the same isolated Chrome. It measures freshness, observation, and guarded clicks and fills through the
+next observation on small and dense pages. Each input is checked against the actual page outside the timer;
+the benchmark makes no model calls.
+
+Use `--live --verified-stop` to measure workflows with a known completion condition. The agent uses the
+fixture's outcome check as `done_when` after actions, then the runner reads the outcome again. Report these
+runs separately from autonomous `--live` decisions. Both modes disable speculative text for call accounting.
 
 ## Development
 

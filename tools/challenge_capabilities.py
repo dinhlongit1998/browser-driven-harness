@@ -565,7 +565,7 @@ def trace_actions():
         yield counts, kinds, durations
 
 
-def run_case(case, origin, repeat, *, live=False, max_steps=20, provider=None):
+def run_case(case, origin, repeat, *, live=False, max_steps=20, provider=None, verified_stop=False):
     from jev_ultrafast import drission_transport
 
     connections_before = drission_transport.CONNECTIONS
@@ -586,6 +586,17 @@ def run_case(case, origin, repeat, *, live=False, max_steps=20, provider=None):
                 agent_class = GeminiAgent if provider == "gemini" else Agent
                 agent = agent_class(origin + case.path, case.goal, allowed_files=case.files,
                                     max_steps=max_steps, screenshots=False)
+                if verified_stop:
+                    def completed(_page):
+                        if not agent.state["history"]:
+                            return False
+                        try:
+                            case.verify(agent.state["browser"])
+                        except AssertionError:
+                            return False
+                        return True
+
+                    agent.done_when = completed
                 result["setup_ms"] = round((time.perf_counter() - started) * 1000)
                 try:
                     for _state in agent.run():
@@ -596,6 +607,7 @@ def run_case(case, origin, repeat, *, live=False, max_steps=20, provider=None):
                     result["agent_error"] = f"{type(error).__name__}: {error}"
                 browser = agent.state["browser"]
                 result["agent_status"] = agent.state["status"]
+                result["done_by"] = agent.state.get("done_by")
                 result["agent_steps"] = len(agent.state["history"])
                 result["agent_decisions"] = len(agent.state["decisions"])
                 result["text_prefetches"] = agent.state.get("text_prefetches", 0)
@@ -616,7 +628,7 @@ def run_case(case, origin, repeat, *, live=False, max_steps=20, provider=None):
                         raise
                     time.sleep(0.02)  # Read-only outcome polling; no input is repeated.
             result["verification_ms"] = round((time.perf_counter() - verify_started) * 1000)
-            result["passed"] = True
+            result["passed"] = not (verified_stop and use_agent) or result["done_by"] == "code"
         except Exception as error:
             result["error"] = f"{type(error).__name__}: {error}"
             result["proof"] = getattr(error, "proof", None)
@@ -706,7 +718,11 @@ def main():
     parser.add_argument("--cases", type=str, help="comma-separated fixture names (default: all eligible cases)")
     parser.add_argument("--max-steps", type=positive_int, default=20,
                         help="live agent action budget per case (default: 20)")
+    parser.add_argument("--verified-stop", action="store_true",
+                        help="with --live, also use each fixture's DOM proof as the agent's done_when")
     args = parser.parse_args()
+    if args.verified_stop and not args.live:
+        parser.error("--verified-stop requires --live")
     live = args.live or args.compare_gemini
     if live:
         from jev_ultrafast.env import load_env
@@ -749,7 +765,8 @@ def main():
                         providers = ("typesafe", "gemini") if (repeat + index) % 2 else ("gemini", "typesafe")
                     for provider in providers:
                         results.append(run_case(case, origin, repeat, live=live,
-                                                max_steps=args.max_steps, provider=provider))
+                                                max_steps=args.max_steps, provider=provider,
+                                                verified_stop=args.verified_stop))
     summaries = [
         {"name": case.name, **({"provider": provider} if provider else {}), **summary(rows)}
         for case in cases
@@ -772,7 +789,7 @@ def main():
         "action_counting": "returned Browser.act and TabManager.switch calls; not outcome proof",
         "timing_scope": "browser setup through independent verification; cleanup excluded",
         "phase_timing_scope": "inclusive per-case totals; nested phases overlap; POST excludes retry sleeps",
-        "text_prefetch_enabled": False,
+        "text_prefetch_enabled": False, "verified_stop": args.verified_stop,
         **{key: sum(row[key] for row in results) for key in
            ("action_attempts", "action_count", "action_errors", "model_calls", "text_calls")},
         "cases": summaries, "results": results,

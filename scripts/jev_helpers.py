@@ -41,6 +41,8 @@ def jev_domain_skills(url=None):
     host = (parsed.hostname or "").lower().removeprefix("www.")
     if host in {"x.com", "twitter.com"}:
         domain = "x"
+    elif host in {"xiaohongshu.com", "douyin.com", "v2ex.com", "zhihu.com", "zhuanlan.zhihu.com"}:
+        domain = host.split(".")[-2]
     elif host in {"facebook.com", "m.facebook.com", "web.facebook.com"}:
         domain = "facebook"
     elif host in {"youtube.com", "m.youtube.com", "youtu.be"}:

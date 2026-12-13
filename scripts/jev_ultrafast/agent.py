@@ -259,7 +259,7 @@ class Agent:
     def _prefetch_text(self, page):
         """Opt-in (JEV_TEXT_PREFETCH=1): start the text helper while TypeSafe chooses, for one field.
 
-        The field is the previous decision's type_text_target answer, when that node is still editable here.
+        Prefer the previous prediction. On the first step only, consider a single unambiguous empty field.
         The helper gets the exact input _act would send, and only an identical input can consume the result, so
         a prefetched value is the value TYPE_TEXT would have generated. An unused result is dropped at the next
         decision. This costs at most one extra helper call per decision, so it stays off by default: a helper on
@@ -269,13 +269,21 @@ class Agent:
         state = self.state
         if not (os.environ.get("TEXT_MODEL_API_KEY") and os.environ.get("JEV_TEXT_PREFETCH") == "1"):
             return
-        node = state["decisions"][-1].get("text_node") if state["decisions"] else None
-        action = next((a for a in page["actions"] if a["kind"] == "fill" and
-                       (a.get("frame_id"), a["node"]) == node), None)
+        fields = (a for a in page["actions"] if a["kind"] == "fill" and not a.get("value"))
+        if state["decisions"]:
+            node = state["decisions"][-1].get("text_node")
+            action = next((a for a in fields if (a.get("frame_id"), a["node"]) == node), None)
+        else:
+            action = next(fields, None)
+            if next(fields, None) is not None or page.get("omitted_actions") or page.get("omitted_frames"):
+                return
         if action is None:
             return
         context = field_context(state["goal"], action, page, state["history"])
-        self.prefetched[text_key(action, page, context)] = PREFETCH.submit(field_text, context)
+        key = text_key(action, page, context)
+        if self.pending_text and self.pending_text[0] == key:
+            return
+        self.prefetched[key] = PREFETCH.submit(field_text, context)
         state["text_prefetches"] = state.get("text_prefetches", 0) + 1
 
     def snapshot(self):
@@ -349,7 +357,8 @@ class Agent:
         state["decisions"].append(
             {
                 **state["decision"],
-                "text_node": likely_text_node(state["decision"], state["page"]),
+                "text_node": likely_text_node(state["decision"], page)
+                if os.environ.get("JEV_TEXT_PREFETCH") == "1" else None,
                 "fingerprint": state["page"]["fingerprint"],
                 "elapsed_ms": round((time.perf_counter() - state["started_at"]) * 1000),
             }

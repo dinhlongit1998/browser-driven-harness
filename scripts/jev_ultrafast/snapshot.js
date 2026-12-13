@@ -1,4 +1,4 @@
-(scopeSelector => {
+((scopeSelector,markerOnly=false) => {
   if (!document.body) return null;
   const cache = window.__jevFast ||= {ids:new WeakMap(), nodes:new Map(), next:1};
   const identity = e => {
@@ -219,23 +219,27 @@
     const scope=e.closest('form,dialog,[role="dialog"],article,li,tr,[role="row"]') || e.parentElement;
     // Many sibling controls share the same rendered context. Reuse it only within this
     // synchronous observation; pre-input guard calls must always read the live value.
+    // A full snapshot sends the shared string once per scope, not once per
+    // sibling over CDP. A single pre-input guard always returns the text itself.
     let scopeText=scopeTexts?.get(scope);
     if (scopeText===undefined) {
-      scopeText=(scope instanceof HTMLElement ? innerText.call(scope) : '').slice(0,6000);
-      scopeTexts?.set(scope,scopeText);
+      const text=(scope instanceof HTMLElement ? innerText.call(scope) : '').slice(0,6000);
+      if (scopeTexts) {
+        scopeText=guardTexts.push(text)-1;
+        scopeTexts.set(scope,scopeText);
+      } else scopeText=text;
     }
     return [identity(e),role(e),name(e),e.value??null,e.checked??null,e.selectedIndex??null,
       e.readOnly??null,e.matches(':disabled'),e.getAttribute('aria-disabled'),
       e.getAttribute('aria-expanded'),e.getAttribute('aria-checked'),e.getAttribute('aria-selected'),
       e.getAttribute('aria-pressed'),e.getAttribute('href'),
-      scopeText,
-      // Option meaning must not depend on the truncated scope text above.
+      // Option meaning must not depend on the truncated scope text.
       e.tagName==='SELECT' ? [...e.options].map(o=>[o.value,o.label,o.disabled||!!o.closest('optgroup[disabled]')]) : null,
       e.type==='file' ? [e.accept,e.multiple,[...e.files].map(f=>[f.name,f.size,f.lastModified])] : null,
       e.tagName==='CANVAS' ? [e.width,e.height] : null,
       e.getAttribute('draggable'),e.getAttribute('aria-dropeffect'),e.getAttribute('data-dropzone'),
       hinted.has(e) ? controlHint(e) : null,
-      e.form ? [identity(e.form),e.type,formEvents.get(e.form)?.version,formHint(e)] : null];
+      e.form ? [identity(e.form),e.type,formEvents.get(e.form)?.version,formHint(e)] : null,scopeText];
   };
   const actions=[];
   const candidates=[], labelCounts=new Map();
@@ -423,21 +427,27 @@
     const h=hitAt(x,y);
     return !!h && cache.contains(e,h);
   };
-  const page_key=cache.pageKey(), guards={}, scopeTexts=new Map();
-  for (const a of actions) if (!(a.node in guards)) guards[a.node]=cache.guard(cache.nodes.get(a.node),scopeTexts);
-  for (const a of actions) if (a.target_node && !(a.target_node in guards))
-    guards[a.target_node]=cache.guard(cache.nodes.get(a.target_node),scopeTexts);
-  for (const r of visual_regions) if (!(r.node in guards)) guards[r.node]=cache.guard(cache.nodes.get(r.node),scopeTexts);
+  const page_key=cache.pageKey();
   // Compare meaning and identity. Geometry is always resolved and hit-tested just before input.
   const semantics=actions.map(({rect,covered,...action})=>action);
   const marker=[performance.timeOrigin,location.href,scrollX,scrollY,innerWidth,innerHeight,
     document.title,text,semantics,page_key[6],scrollables.map(({node,top,height,view})=>[node,top,height,view]),
     visual_regions.map(({node,kind})=>[node,kind]),scope ? identity(scope) : null];
+  cache.offered=new Set();
+  if (markerOnly) {
+    // Focus redirection checks still need the current set of visible controls.
+    for (const a of actions) if (!a.covered) cache.offered.add(a.node);
+    return marker;
+  }
+  const guards={}, scopeTexts=new Map(), guardTexts=[];
+  for (const a of actions) if (!(a.node in guards)) guards[a.node]=cache.guard(cache.nodes.get(a.node),scopeTexts);
+  for (const a of actions) if (a.target_node && !(a.target_node in guards))
+    guards[a.target_node]=cache.guard(cache.nodes.get(a.target_node),scopeTexts);
+  for (const r of visual_regions) if (!(r.node in guards)) guards[r.node]=cache.guard(cache.nodes.get(r.node),scopeTexts);
   // Above the action cap, the host ranks whole observed nodes without exposing the caller's
   // goal to page JS. Reference the already-transmitted semantic rows instead of repeating them.
   const dense_rows=actions.length>250 ? [] : null;
   let kept=0;
-  cache.offered=new Set();
   for (let i=0;i<actions.length;i++) {
     const a=actions[i];
     if (a.covered) continue;
@@ -460,9 +470,11 @@
   }
   actions.push({id:'wait',kind:'wait',label:'Wait for the page to update'});
   // Document age lets the executor wait out post-load script churn only where it happens.
-  return {url:location.href,title:document.title,w:innerWidth,h:innerHeight,text,age:Math.round(performance.now()),
+  const now=performance.now();
+  return {url:location.href,title:document.title,w:innerWidth,h:innerHeight,text,age:Math.round(now),
+    quiet_ms:Math.floor(now-cache.changed),
     scroll:{y:scrollY,height,containers:scrollables.map(({node,label,top,height,view})=>({node,label,top,height,view}))},
-    actions,marker,page_key,guards,omitted_actions,...(dense_rows ? {dense_rows} : {}),
+    actions,marker,page_key,guards,guardTexts,omitted_actions,...(dense_rows ? {dense_rows} : {}),
     text_truncated:length>6000,visual_regions,
     has_frames:!scope && deepAll('iframe,frame').length>0};
 })

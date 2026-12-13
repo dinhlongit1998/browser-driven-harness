@@ -24,6 +24,11 @@ def helpers(monkeypatch, tmp_path):
     [
         ("https://x.com/home", "x"),
         ("https://www.twitter.com/home", "x"),
+        ("https://www.xiaohongshu.com/explore/123", "xiaohongshu"),
+        ("https://www.douyin.com/video/123", "douyin"),
+        ("https://v2ex.com/t/123", "v2ex"),
+        ("https://www.zhihu.com/question/123", "zhihu"),
+        ("https://zhuanlan.zhihu.com/p/123", "zhihu"),
         ("https://www.youtube.com/watch?v=123", "youtube"),
         ("https://m.youtube.com/watch?v=123", "youtube"),
         ("https://youtu.be/123", "youtube"),
@@ -55,6 +60,7 @@ def test_domain_skills_lists_installed_playbooks_without_browser_or_model_calls(
         "https://notfeishu.cn",
         "https://feishu.cn.example.org/docx/123",
         "https://github.com.example.org",
+        "https://zhuanlan.zhihu.com.example.org/p/123",
         "about:blank",
     ],
 )

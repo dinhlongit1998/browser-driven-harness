@@ -11,7 +11,7 @@ import sys
 import time
 from pathlib import Path
 
-from .context import limit_snapshot
+from .context import limit_snapshot, restore_guard_texts
 from .contexts import FrameContexts, FrameGone
 from .pointer import perform_drag
 from .uploads import AuthorizedUploads
@@ -19,7 +19,7 @@ from .uploads import AuthorizedUploads
 # Atomically read visible content and controls, preserving actual DOM node identity.
 SNAPSHOT = Path(__file__).with_name("snapshot.js").read_text(encoding="utf-8").strip()
 READ_STATE = SNAPSHOT + "()"
-MARKER = f"(() => {{ const state={READ_STATE}; return state?.marker ?? null; }})()"
+MARKER = SNAPSHOT + "(undefined,true)"
 
 
 def scoped_snapshot(selector):
@@ -90,7 +90,13 @@ SETTLE_AFTER_INPUT = """(action => new Promise(resolve => {
         idle(500) && now-start>=500) :
       quiet(50) && !animating() && !busy();
     if (++ticks>=2 && settled) finish();
-    else setTimeout(ready,16);
+    else {
+      // Keep the first two ticks and the same quiet threshold. Don't round the
+      // final few milliseconds of a DOM transition up to another full tick.
+      const left=50-(now-cache?.changed);
+      const delay=!waiting && !autocomplete && ticks>=2 && left>0 ? Math.min(16,Math.ceil(left)) : 16;
+      setTimeout(ready,delay);
+    }
   };
   setTimeout(ready,16);
 }))"""
@@ -302,15 +308,19 @@ class Browser:
         """
         if page.get("age", young_ms) >= young_ms:
             return page
+        # Post-input waits already cover part of the quiet window. The top document's
+        # observer cannot vouch for child documents. Always compare semantic markers
+        # at the end: property changes such as input.value need not emit mutations.
+        credit = 0 if page.get("has_frames") else page.get("quiet_ms", 0) / 1000
         deadline = time.monotonic() + cap
-        stable_since = time.monotonic()
-        while time.monotonic() < deadline:
-            time.sleep(0.03)
-            if not self.fresh(page):
-                page = self.observe(screenshot=screenshot)
-                stable_since = time.monotonic()
-            elif time.monotonic() - stable_since >= quiet:
+        while (remaining := deadline - time.monotonic()) > 0:
+            delay = min(remaining, quiet - credit)
+            if delay > 0:
+                time.sleep(delay)
+            if self.fresh(page):
                 break
+            page = self.observe(screenshot=screenshot)
+            credit = 0
         return page
 
     def _wait_ready(self):
@@ -374,6 +384,7 @@ class Browser:
             if not current or "scope_error" in current or current["marker"] != page["marker"]:
                 return False
             if action is not None:
+                restore_guard_texts(current)
                 for field in ("node", "target_node"):
                     if field in action:
                         key = str(action[field])

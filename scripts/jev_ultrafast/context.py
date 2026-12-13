@@ -85,8 +85,18 @@ def _prioritize(groups, goal, labels):
     return [r[0] for r in records]
 
 
+def restore_guard_texts(page):
+    """Expand snapshot.js's final guard slot to the same text used by live target checks."""
+    texts = page.pop("guardTexts", None)
+    if texts:
+        for guard in page["guards"].values():
+            if guard is not None:
+                guard[-1] = texts[guard[-1]]
+
+
 def limit_snapshot(page, goal):
-    """Restore up to 250 actions in whole-node groups from this document's atomic read."""
+    """Restore guards and up to 250 actions in whole-node groups from this document's atomic read."""
+    restore_guard_texts(page)
     rows = page.pop("dense_rows", None)
     if rows is None:
         return
