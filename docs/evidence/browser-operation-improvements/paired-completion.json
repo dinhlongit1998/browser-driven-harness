@@ -1,0 +1,90 @@
+[
+  {
+    "pair": 1,
+    "predicate": false,
+    "proof": {
+      "result": "canvas"
+    },
+    "status": "done",
+    "done_by": "model",
+    "elapsed_ms": 1814,
+    "model_calls": 3
+  },
+  {
+    "pair": 1,
+    "predicate": true,
+    "proof": {
+      "result": "canvas"
+    },
+    "status": "done",
+    "done_by": "code",
+    "elapsed_ms": 657,
+    "model_calls": 1
+  },
+  {
+    "pair": 2,
+    "predicate": true,
+    "proof": {
+      "result": "canvas"
+    },
+    "status": "done",
+    "done_by": "code",
+    "elapsed_ms": 658,
+    "model_calls": 1
+  },
+  {
+    "pair": 2,
+    "predicate": false,
+    "proof": {
+      "result": "canvas"
+    },
+    "status": "done",
+    "done_by": "model",
+    "elapsed_ms": 1341,
+    "model_calls": 3
+  },
+  {
+    "pair": 3,
+    "predicate": false,
+    "proof": {
+      "result": "canvas"
+    },
+    "status": "done",
+    "done_by": "model",
+    "elapsed_ms": 1267,
+    "model_calls": 3
+  },
+  {
+    "pair": 3,
+    "predicate": true,
+    "proof": {
+      "result": "canvas"
+    },
+    "status": "done",
+    "done_by": "code",
+    "elapsed_ms": 699,
+    "model_calls": 1
+  },
+  {
+    "pair": 4,
+    "predicate": true,
+    "proof": {
+      "result": "canvas"
+    },
+    "status": "done",
+    "done_by": "code",
+    "elapsed_ms": 667,
+    "model_calls": 1
+  },
+  {
+    "pair": 4,
+    "predicate": false,
+    "proof": {
+      "result": "canvas"
+    },
+    "status": "done",
+    "done_by": "model",
+    "elapsed_ms": 1341,
+    "model_calls": 3
+  }
+]

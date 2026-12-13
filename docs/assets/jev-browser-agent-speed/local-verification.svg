@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="860" height="172" viewBox="0 0 860 172" role="img" aria-labelledby="title">
+<title id="title">Stop as soon as the outcome is verified</title>
+<rect width="860" height="172" rx="14" fill="#f5f8ff"/>
+<g font-family="system-ui, sans-serif" fill="#132643">
+<text x="24" y="38" font-size="22" font-weight="700">Stop as soon as the outcome is verified</text>
+<rect x="24" y="62" width="252" height="78" rx="9" fill="#ffffff" stroke="#5482ac"/>
+<text x="150" y="93" text-anchor="middle" font-size="18" font-weight="700">Action sent</text>
+<text x="150" y="119" text-anchor="middle" font-size="16">Apply filters</text>
+<path d="M281 101h15m-5 -5 5 5 -5 5" fill="none" stroke="#47607e" stroke-width="2"/>
+<rect x="304" y="62" width="252" height="78" rx="9" fill="#e0eeff" stroke="#5482ac"/>
+<text x="430" y="93" text-anchor="middle" font-size="18" font-weight="700">Read the result</text>
+<text x="430" y="119" text-anchor="middle" font-size="16">Pending filter applied?</text>
+<path d="M561 101h15m-5 -5 5 5 -5 5" fill="none" stroke="#47607e" stroke-width="2"/>
+<rect x="584" y="62" width="252" height="78" rx="9" fill="#ffffff" stroke="#5482ac"/>
+<text x="710" y="93" text-anchor="middle" font-size="18" font-weight="700">If verified, finish</text>
+<text x="710" y="119" text-anchor="middle" font-size="16">No extra Jev call</text>
+</g></svg>

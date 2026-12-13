@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="880" height="320" viewBox="0 0 880 320" role="img" aria-labelledby="title desc">
+<title id="title">Where do the live cases spend time?</title><desc id="desc">27 verified agent runs | per-case medians | phases can overlap</desc>
+<rect width="880" height="320" rx="16" fill="#f5f8ff"/>
+<g font-family="system-ui, sans-serif" fill="#132643">
+<text x="26" y="42" font-size="24" font-weight="700">Where do the live cases spend time?</text>
+<text x="27" y="70" font-size="15" fill="#42546d">27 verified agent runs | per-case medians | phases can overlap</text>
+<path d="M252.0 88V264" stroke="#c7d5e7"/>
+<text x="252.0" y="288" font-size="14" text-anchor="middle">0</text>
+<path d="M379.5 88V264" stroke="#c7d5e7"/>
+<text x="379.5" y="288" font-size="14" text-anchor="middle">300</text>
+<path d="M507.0 88V264" stroke="#c7d5e7"/>
+<text x="507.0" y="288" font-size="14" text-anchor="middle">600</text>
+<path d="M634.5 88V264" stroke="#c7d5e7"/>
+<text x="634.5" y="288" font-size="14" text-anchor="middle">900</text>
+<path d="M762.0 88V264" stroke="#c7d5e7"/>
+<text x="762.0" y="288" font-size="14" text-anchor="middle">1,200</text>
+<text x="819" y="288" font-size="14" >ms</text>
+<text x="26" y="117" font-size="17" >Decision HTTP POST</text>
+<rect x="252" y="98" width="461.77950000000004" height="27" rx="4" fill="#16469e"/>
+<text x="722.7795000000001" y="117" font-size="16" font-weight="700">1,086.54</text>
+<text x="26" y="159" font-size="17" >Page settle</text>
+<rect x="252" y="140" width="144.075" height="27" rx="4" fill="#4976b2"/>
+<text x="405.075" y="159" font-size="16" font-weight="700">339</text>
+<text x="26" y="201" font-size="17" >Page observation</text>
+<rect x="252" y="182" width="45.8065" height="27" rx="4" fill="#4976b2"/>
+<text x="306.8065" y="201" font-size="16" font-weight="700">107.78</text>
+<text x="26" y="243" font-size="17" >Browser action</text>
+<rect x="252" y="224" width="16.97875" height="27" rx="4" fill="#4976b2"/>
+<text x="277.97875" y="243" font-size="16" font-weight="700">39.95</text>
+</g></svg>

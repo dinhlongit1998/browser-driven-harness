@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="880" height="228" viewBox="0 0 880 228" role="img" aria-labelledby="title desc">
+<title id="title">Google Flights: one recorded run</title><desc id="desc">The active window excludes initial navigation and setup.</desc>
+<rect width="880" height="228" rx="16" fill="#f5f8ff"/>
+<g font-family="system-ui, sans-serif" fill="#132643">
+<text x="26" y="42" font-size="24" font-weight="700">Google Flights: one recorded run</text>
+<text x="27" y="70" font-size="15" fill="#42546d">First prediction through final DONE | initial navigation and setup excluded</text>
+<rect x="26" y="94" width="810" height="44" rx="8" fill="#345477"/><path d="M34 94H217.7494566904688V138H34Q26 138 26 130V102Q26 94 34 94Z" fill="#224dc1"/>
+<text x="38" y="122" font-size="19" fill="white" font-weight="700">3.050 s</text>
+<text x="229.7494566904688" y="122" font-size="19" fill="white" font-weight="700">9.834 s</text>
+<text x="26" y="164" font-size="15" >Inside model requests</text>
+<text x="217.7494566904688" y="164" font-size="15" >All remaining elapsed time</text>
+<text x="26" y="196" font-size="16" >Total: 12.884 s | 17 Jev requests | 11 actions including one wait</text>
+</g></svg>
